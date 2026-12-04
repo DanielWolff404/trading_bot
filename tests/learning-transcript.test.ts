@@ -16,14 +16,14 @@ const mockSource = { id: "lesson", status: "queued", cursor: 0,
   ] };
 const mockSave = jest.fn();
 const mockAnalysis = jest.fn();
-const mockQueue = { queueBlockedUntil: null as Date | null, queueBlockedReason: null as string | null };
+const mockQueue = { queuePaused: false, queueBlockedUntil: null as Date | null, queueBlockedReason: null as string | null };
 const mockLogs = new Map<number, { section: number; status: string; attempts: number; failures: number; errorType?: string; stagedExtraction?: unknown }>();
 jest.mock("../src/config", () => ({
   configManager: { getGrokConfig: () => ({ apiKey: "test", model: "test" }) },
 }));
 jest.mock("../src/lib/grok/usage", () => ({
   ...jest.requireActual("../src/lib/grok/usage"),
-  getGrokSettings: () => ({ batchSize: mockBatchSize }), getUsage: () => ({ remainingRequests: mockRemaining, limits: { budgetUsd: mockAvailableUsd }, estimatedUsd: 0, reservedUsd: 0 }),
+  getGrokSettings: () => ({ batchSize: mockBatchSize }), getUsage: () => ({ remainingRequests: mockRemaining, limits: { budgetUsd: mockAvailableUsd, perMinute: 3 }, recentRequests: 3, estimatedUsd: 0, reservedUsd: 0 }),
   minuteLimitMessage: "Grok requests per minute limit reached.",
   dailyLimitMessage: "Grok daily request limit reached.",
   dailyBudgetMessage: "The remaining Grok daily budget cannot cover this request.", maxOutputTokens: 512,
@@ -102,6 +102,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockStructured.mockReset();
   mockLogs.clear();
+  mockQueue.queuePaused = false;
   mockQueue.queueBlockedUntil = null;
   mockQueue.queueBlockedReason = null;
   mockBatchSize = 1;
@@ -307,11 +308,15 @@ test("resumes a staged audit after the budget pause and rejects a plausible but 
     expect(mockLogs.get(1)).toMatchObject({ status: "paused", attempts: 1, failures: 0, errorType: "budget" });
     expect(mockLogs.get(1)?.stagedExtraction).toBeTruthy();
     mockAvailableUsd = 0.01104;
-    await expect(processLearningSectionBatch()).resolves.toBe(30_000);
-    await expect(processLearningSectionBatch()).resolves.toBe(30_000);
+    await expect(processLearningSectionBatch()).resolves.toBe(1500);
+    await expect(processLearningSectionBatch()).resolves.toBe(1500);
     expect(mockStructured).toHaveBeenCalledTimes(2);
     expect(mockLogs.get(1)).toMatchObject({ attempts: 1, failures: 0 });
     mockAvailableUsd = 0.01152;
+    mockQueue.queuePaused = true;
+    await processLearningSectionBatch();
+    expect(mockStructured).toHaveBeenCalledTimes(2);
+    mockQueue.queuePaused = false;
     await processLearningSectionBatch();
     expect(mockStructured.mock.calls.map(([name]) => name)).toEqual(["learning_sections", "learning_evidence", "learning_evidence"]);
     expect(mockSave).toHaveBeenCalledWith({

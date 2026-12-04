@@ -28,6 +28,12 @@ export default function Dashboard() {
     return () => window.removeEventListener("popstate", update);
   }, []);
 
+  useEffect(() => {
+    if (page === "Settings" && location.hash === "#grok-settings") {
+      document.getElementById("grok-settings")?.scrollIntoView();
+    }
+  }, [page]);
+
   const [stock, setStock] = useState<Stock | null>(null);
   const [watchlist, setWatchlist] = useState<Stock[]>([]);
   useEffect(() => {
@@ -166,10 +172,10 @@ export default function Dashboard() {
                 <div><dt className="text-slate-400">Application API access</dt><dd>Read-only requests</dd></div>
               </dl>
             </section>
-            <section className={panel}>
+            <section id="grok-settings" className={panel}>
               <h2 className="mb-3 font-semibold">Grok settings</h2>
-              {grok.data?.settings && grok.data.usage
-                ? <GrokSettings settings={grok.data.settings} usage={grok.data.usage} />
+              {grok.data?.settings && grok.data.defaults && grok.data.usage
+                ? <GrokSettings settings={grok.data.settings} defaults={grok.data.defaults} usage={grok.data.usage} />
                 : <p className="text-sm text-slate-400">{grok.isError ? "Grok settings are unavailable." : "Loading Grok settings…"}</p>}
             </section>
             {systems}

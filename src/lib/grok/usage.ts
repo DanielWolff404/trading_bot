@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
-export const maximumDailyBudgetUsd = 0.50;
+export const defaultDailyBudgetUsd = 0.50;
 
 export interface UsageLimits {
   perMinute: number;
@@ -89,24 +89,37 @@ export const grokSettingsSchema = z.strictObject({
 
 export type GrokSettings = z.infer<typeof grokSettingsSchema>;
 
+const storedSettingsSchema = grokSettingsSchema.extend({ budgetConfirmed: z.literal(true).optional() });
+
 export function getGrokSettings(defaultPerDay: number | null): GrokSettings {
   try {
-    return grokSettingsSchema.parse(JSON.parse(readFileSync(settingsFile, "utf8")));
+    const { budgetConfirmed, ...settings } = storedSettingsSchema.parse(JSON.parse(readFileSync(settingsFile, "utf8")));
+    if (!budgetConfirmed && settings.budgetUsd !== undefined) {
+      settings.budgetUsd = Math.min(settings.budgetUsd, defaultDailyBudgetUsd);
+    }
+    return settings;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return { perDay: defaultPerDay, batchSize: 5 as const };
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return { perDay: defaultPerDay, batchSize: 5 };
     throw error;
   }
 }
 
-export function saveGrokSettings(settings: GrokSettings) {
-  if (settings.budgetUsd !== undefined && settings.budgetUsd > maximumDailyBudgetUsd) {
-    throw new Error("The Grok daily spending limit cannot exceed $0.50.");
-  }
-  mkdirSync(directory, { recursive: true, mode: 0o700 });
-  const temporary = join(directory, `settings-${randomUUID()}.tmp`);
-  writeFileSync(temporary, JSON.stringify(settings), { mode: 0o600 });
-  renameSync(temporary, settingsFile);
+export function saveGrokSettings(settings: GrokSettings, limits: UsageLimits, confirmedFromBudgetUsd?: number) {
+  return withUsageLock(() => {
+    const validated = grokSettingsSchema.parse(settings);
+    const current = getGrokSettings(limits.perDay);
+    const currentBudget = current.budgetUsd ?? defaultBudget(limits);
+    const budgetUsd = validated.budgetUsd ?? currentBudget;
+    if (budgetUsd > currentBudget && confirmedFromBudgetUsd !== currentBudget) return null;
+    const saved = { ...validated, budgetUsd };
+    const temporary = join(directory, `settings-${randomUUID()}.tmp`);
+    writeFileSync(temporary, JSON.stringify({ ...saved, budgetConfirmed: true }), { mode: 0o600 });
+    renameSync(temporary, settingsFile);
+    return saved;
+  });
 }
+
+const defaultBudget = (limits: UsageLimits) => Math.min(limits.budgetUsd, defaultDailyBudgetUsd);
 
 const utcDay = (time: number) => new Date(time).toISOString().slice(0, 10);
 
@@ -119,19 +132,34 @@ function readEntries(): Entry[] {
   }
 }
 
-function updateEntries<T>(update: (entries: Entry[]) => T): T {
+function withUsageLock<T>(update: () => T): T {
   mkdirSync(directory, { recursive: true, mode: 0o700 });
-  mkdirSync(lock, { mode: 0o700 });
+  const wait = new Int32Array(new SharedArrayBuffer(4));
+  for (let attempt = 0; ; attempt++) {
+    try {
+      mkdirSync(lock, { mode: 0o700 });
+      break;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST" || attempt >= 100) throw error;
+      Atomics.wait(wait, 0, 0, 5);
+    }
+  }
   try {
+    return update();
+  } finally {
+    rmdirSync(lock);
+  }
+}
+
+function updateEntries<T>(update: (entries: Entry[]) => T): T {
+  return withUsageLock(() => {
     const entries = readEntries();
     const result = update(entries);
     const temporary = join(directory, "requests.tmp");
     writeFileSync(temporary, JSON.stringify(entries), { mode: 0o600 });
     renameSync(temporary, ledger);
     return result;
-  } finally {
-    rmdirSync(lock);
-  }
+  });
 }
 
 function summarize(entries: Entry[], now: number, limits: UsageLimits) {
@@ -139,7 +167,7 @@ function summarize(entries: Entry[], now: number, limits: UsageLimits) {
   const publicLimits = {
     perMinute: settings.perMinute === undefined ? limits.perMinute : settings.perMinute,
     perDay: settings.perDay,
-    budgetUsd: Math.min(settings.budgetUsd ?? limits.budgetUsd, maximumDailyBudgetUsd),
+    budgetUsd: settings.budgetUsd ?? defaultBudget(limits),
   };
   const day = utcDay(now);
   const today = entries.filter((entry) => utcDay(entry.at) === day);
@@ -206,9 +234,6 @@ export function reserveRequest(model: string, limits: UsageLimits, outputTokens 
         `${dailyBudgetMessage} Required reserve $${reservedUsd.toFixed(6)}. Available $${Math.max(0, availableBudgetUsd(usage)).toFixed(6)} of $${usage.limits.budgetUsd.toFixed(6)} today, with $${usage.reservedUsd.toFixed(6)} held for unresolved requests.`,
         reset, "budget",
       );
-    }
-    for (let index = entries.length - 1; index >= 0; index--) {
-      if (entries[index].usage && entries[index].at < now - 2 * 86_400_000) entries.splice(index, 1);
     }
     const id = randomUUID();
     entries.push({ id, at: now, reservedUsd, model });

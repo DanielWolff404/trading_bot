@@ -66,7 +66,7 @@ async function main() {
   const batch = process.argv.includes("--assessment");
   const live = process.argv.find((arg) => arg.startsWith("--question=") || arg.startsWith("--window="));
   if (!live && !batch) return;
-  if (!killed || configManager.get().TRADING_MODE !== "paper" || process.env.ENABLE_ORDERS !== "false" || usage.limits.budgetUsd > 0.5) throw new Error("Assessment safety settings differ from the requested state.");
+  if (!killed || configManager.get().TRADING_MODE !== "paper" || process.env.ENABLE_ORDERS !== "false") throw new Error("Assessment safety settings differ from the requested state.");
   if (available < reserve) throw new Error("Insufficient budget for the guarded assessment request.");
   if (probes.some(({ retrieved }) => !retrieved)) throw new Error("A course topic has no verified evidence.");
   const answerQuestion = async (question: typeof questions[number]) => {

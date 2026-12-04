@@ -34,7 +34,7 @@ const payload = z.discriminatedUnion("action", [
     add: z.array(id), remove: z.array(id) })
     .refine(({ add, remove }) => add.length + remove.length <= selectionBatchSize),
   z.object({ action: z.literal("learn"), id }),
-  z.object({ action: z.literal("saveGrokSettings"), settings: grokSettingsSchema }),
+  z.object({ action: z.literal("saveGrokSettings"), settings: grokSettingsSchema, confirmedFromBudgetUsd: z.number().nonnegative().optional() }),
   z.object({ action: z.literal("queueYouTube"), url: z.string().trim().max(1000), kind: z.enum(["playlist", "video"]), authorized: z.literal(true) }),
   z.object({ action: z.literal("extractPlaylist"), id: playlistId, retry: z.boolean(), authorized: z.literal(true) }),
   z.object({ action: z.literal("importAllMissingTranscripts"), authorized: z.literal(true) }),
@@ -188,10 +188,11 @@ export async function POST(request: NextRequest) {
     switch (input.action) {
       case "askCourse": return NextResponse.json(await answerCourseQuestion(input));
       case "saveFindingSelection": return NextResponse.json(await saveFindingSelection(input.clear, input.add, input.remove));
-      case "saveGrokSettings":
-        await updateLearningGrokSettings(input.settings);
+      case "saveGrokSettings": {
+        const settings = await updateLearningGrokSettings(input.settings, input.confirmedFromBudgetUsd);
         wakeLearningWorker();
-        return NextResponse.json(input.settings);
+        return NextResponse.json(settings);
+      }
       case "queueYouTube": await queueYouTube(input.url, input.kind); return NextResponse.json({ ok: true }, { status: 202 });
       case "importAllMissingTranscripts": return NextResponse.json(await queueAllMissingTranscripts(), { status: 202 });
       case "extractPlaylist": return NextResponse.json(await queuePlaylistTranscripts(input.id, input.retry), { status: 202 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import type { GrokUsage } from "@/lib/grok/usage";
+import type { GrokSettings, GrokUsage } from "@/lib/grok/usage";
 
 export interface GrokStatus {
   status: "healthy" | "disconnected" | "not_configured" | "not_initialized" | "error";
@@ -12,7 +12,8 @@ export interface GrokStatus {
   timestamp?: string;
   message?: string;
   usage?: GrokUsage;
-  settings?: { perMinute?: number | null; perDay: number | null; batchSize: 1 | 3 | 5 };
+  settings?: GrokSettings;
+  defaults?: GrokSettings;
 }
 
 export function useGrokStatus(enabled = true) {

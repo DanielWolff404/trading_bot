@@ -5,7 +5,7 @@ import { configManager } from "../../config";
 import { GrokApiError, GrokRequestSizeError, GrokStructuredOutputError, initializeGrokClient } from "../grok/client";
 import {
   assessmentPriorityMessage, assessmentPriorityUntil, canReserveBudget, dailyBudgetMessage, dailyLimitMessage, getGrokSettings, getPricing, getUsage, GrokLimitError,
-  isDailyBudgetReason, minuteLimitMessage, requiredBudgetUsd, saveGrokSettings, maximumDailyBudgetUsd, type GrokSettings,
+  isDailyBudgetReason, minuteLimitMessage, requiredBudgetUsd, saveGrokSettings, type GrokSettings,
 } from "../grok/usage";
 import { fileSections, LearningError, textSections, youtubeSource } from "./import";
 import { allowedCondition, collectionId, collectionName, concepts, sectionSchema, type Section, type reviewSchema } from "./types";
@@ -291,21 +291,21 @@ export async function setLearningPaused(paused: boolean) {
   await db.learningCollection.update({ where: { id: collectionId }, data: { queuePaused: paused } });
 }
 
-export async function updateLearningGrokSettings(settings: GrokSettings) {
+export async function updateLearningGrokSettings(settings: GrokSettings, confirmedFromBudgetUsd?: number) {
   await collection();
-  await withCollectionLock(async (tx) => {
-    const { budgetUsd, ...quota } = settings;
+  return withCollectionLock(async (tx) => {
     const limits = configManager.getGrokConfig();
-    if (budgetUsd !== undefined && budgetUsd !== getUsage(limits).limits.budgetUsd) {
-      throw new LearningError("The daily spending limit is managed by server configuration.", 422);
+    const previous = getGrokSettings(limits.perDay);
+    // A changed batch can have a different reservation requirement.
+    if (previous.batchSize !== settings.batchSize) {
+      await tx.learningCollection.updateMany({
+        where: { id: collectionId, queueBlockedReason: { startsWith: dailyBudgetMessage } },
+        data: { queueBlockedUntil: new Date() },
+      });
     }
-    const current = getGrokSettings(limits.perDay);
-    saveGrokSettings({ ...quota, budgetUsd: Math.min(current.budgetUsd ?? limits.budgetUsd, maximumDailyBudgetUsd) });
-    await tx.learningCollection.updateMany({
-      where: { id: collectionId, OR: [{ queueBlockedReason: { startsWith: dailyBudgetMessage } },
-        { queueBlockedReason: { in: [dailyLimitMessage, minuteLimitMessage] } }] },
-      data: { queueBlockedUntil: new Date() },
-    });
+    const saved = saveGrokSettings(settings, limits, confirmedFromBudgetUsd);
+    if (!saved) throw new LearningError("The spending limit changed or the increase needs confirmation. Reload the current settings and confirm the increase.", 409);
+    return saved;
   });
 }
 
@@ -318,14 +318,19 @@ async function claimLearning() {
       const config = configManager.getGrokConfig();
       const reason = queue.queueBlockedReason;
       if (reason === dailyLimitMessage) {
-        if (getUsage(config).remainingRequests === 0) return { delay: Math.min(30_000, +queue.queueBlockedUntil - +now) };
+        if (getUsage(config).remainingRequests === 0) return { delay: Math.min(1500, +queue.queueBlockedUntil - +now) };
+      } else if (reason === minuteLimitMessage) {
+        const { limits, recentRequests } = getUsage(config);
+        if (limits.perMinute !== null && recentRequests >= limits.perMinute) {
+          return { delay: Math.min(1500, +queue.queueBlockedUntil - +now) };
+        }
       } else if (reason === assessmentPriorityMessage) {
         const until = assessmentPriorityUntil();
         if (until > +now) return { delay: Math.min(30_000, until - +now) };
       } else if (reason && isDailyBudgetReason(reason)) {
         const required = requiredBudgetUsd(reason);
         if (required !== undefined && !canReserveBudget(getUsage(config), required)) {
-          return { delay: Math.min(30_000, +queue.queueBlockedUntil - +now) };
+          return { delay: Math.min(1500, +queue.queueBlockedUntil - +now) };
         }
       } else return { delay: Math.min(30_000, +queue.queueBlockedUntil - +now) };
     }

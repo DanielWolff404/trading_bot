@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { configManager } from "@/config";
 import { getGrokClient, initializeGrokClient } from "@/lib/grok/client";
-import { getGrokSettings, getPricing, getUsage } from "@/lib/grok/usage";
+import { defaultDailyBudgetUsd, getGrokSettings, getPricing, getUsage } from "@/lib/grok/usage";
 import { getLogger } from "@/lib/logger";
 
 const logger = getLogger("api/status/grok");
@@ -13,6 +13,7 @@ export async function GET() {
     const { apiKey, model, ...limits } = configManager.getGrokConfig();
     const usage = getUsage(limits);
     const settings = getGrokSettings(limits.perDay);
+    const defaults = { perMinute: limits.perMinute || 3, perDay: limits.perDay, batchSize: 5, budgetUsd: defaultDailyBudgetUsd };
     const timestamp = new Date().toISOString();
 
     if (!apiKey) {
@@ -25,6 +26,7 @@ export async function GET() {
         timestamp,
         usage,
         settings,
+        defaults,
       });
     }
 
@@ -43,6 +45,7 @@ export async function GET() {
       timestamp,
       usage,
       settings,
+      defaults,
     });
   } catch {
     logger.error("Failed to get Grok status");

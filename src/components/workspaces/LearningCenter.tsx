@@ -392,7 +392,13 @@ function Sources({ data }: { data: ProgressData }) {
   const blocked = queue.until && new Date(queue.until).getTime() > Date.now();
   const logs = data.analysisLogs;
   return <section className={`${panel} grid gap-4`}>
-    <h2 className="font-semibold">Learning progress</h2>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="font-semibold">Learning progress</h2>
+      <button type="button" className={button} onClick={() => {
+        window.history.pushState(null, "", "/?page=settings#grok-settings");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      }}>Edit Limits</button>
+    </div>
     <GrokUsageDetails usage={data.grokUsage} />
     <p className={muted}>{remaining.toLocaleString()} transcript sections remaining across imported sources</p>
     <div className="flex flex-wrap gap-2">
@@ -403,6 +409,7 @@ function Sources({ data }: { data: ProgressData }) {
       <button className={button} disabled={command.isPending || !sources.some((source) => lessonState(source) === "failed")}
         onClick={() => command.mutate({ action: "retryLearning" })}>Retry Failed Analysis</button>
     </div>
+    {!queue.paused && !blocked && <p className={muted}>Queue pause reason · None</p>}
     {(queue.paused || blocked) && <p role="status" className="text-sm text-amber-300">
       {queue.paused && "Queue paused manually. Any in-flight section batch can finish. "}
       {blocked && `Queue paused · ${queue.reason} Scheduled check by ${timeLabel(queue.until)}.`}
