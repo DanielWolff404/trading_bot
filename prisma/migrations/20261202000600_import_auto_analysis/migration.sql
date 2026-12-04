@@ -1,0 +1,1 @@
+ALTER TABLE `ImportJob` ADD COLUMN `autoAnalyze` BOOLEAN NOT NULL DEFAULT false;

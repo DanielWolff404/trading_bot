@@ -1,0 +1,291 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Trade {
+  id          String    @id @default(cuid())
+  symbol      String
+  orderType   String // "buy" or "sell"
+  entryPrice  Float
+  exitPrice   Float     @default(0)
+  quantity    Int
+  pnl         Float     @default(0)
+  pnlPercent  Float     @default(0)
+  fees        Float     @default(0)
+  aiReasoning String    @db.LongText
+  entryTime   DateTime
+  exitTime    DateTime?
+  status      String    @default("open") // "open", "closed", "cancelled"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([symbol])
+  @@index([status])
+  @@index([entryTime])
+}
+
+model Position {
+  id            String @id @default(cuid())
+  symbol        String @unique
+  quantity      Int
+  entryPrice    Float
+  currentPrice  Float
+  stopLoss      Float
+  takeProfit    Float
+  unrealizedPnl Float  @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([symbol])
+}
+
+model GrokSignal {
+  id              String   @id @default(cuid())
+  symbol          String
+  action          String // "BUY", "SELL", "HOLD"
+  confidenceScore Float
+  entryPrice      Float
+  stopLoss        Float
+  takeProfit      Float
+  reasoning       String   @db.LongText
+  riskAssessment  String   @db.LongText
+  dataTimestamp   DateTime
+
+  createdAt DateTime @default(now())
+
+  @@index([symbol])
+  @@index([dataTimestamp])
+}
+
+model BotActivity {
+  id        String  @id @default(cuid())
+  eventType String // "START", "STOP", "PAUSE", "RESUME", "ERROR", "ANALYSIS", "TRADE"
+  message   String
+  details   String? @db.LongText
+
+  createdAt DateTime @default(now())
+
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model AccountMetrics {
+  id             String @id @default(cuid())
+  totalValue     Float
+  cashValue      Float
+  portfolioValue Float
+  buyingPower    Float
+  currency       String
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model LearningCollection {
+  id         String             @id
+  name       String
+  concepts   Json
+  sources    LearningSource[]
+  runs       LearningBacktest[]
+  strategies LearningStrategy[]
+  queuePaused Boolean @default(false)
+  queueBlockedUntil DateTime?
+  queueBlockedReason String?
+}
+
+model LearningSource {
+  id           String             @id @default(cuid())
+  collectionId String
+  collection   LearningCollection @relation(fields: [collectionId], references: [id])
+  title        String
+  kind         String
+  url          String?
+  parentUrl    String?
+  youtubeKey   String? @unique @db.Char(64)
+  youtubeId    String?
+  metadata     Json?
+  playlistLessons Json?
+  rawTranscript String? @db.LongText
+  sections     Json
+  analysisStartedAt DateTime?
+  analysisCompletedAt DateTime?
+  cursor       Int                @default(0)
+  status       String
+  error        String?
+  updatedAt    DateTime           @updatedAt
+  createdAt    DateTime           @default(now())
+  findings     LearningFinding[]
+  sectionLogs  LearningSectionLog[]
+
+  @@index([collectionId, status, updatedAt])
+
+  @@index([collectionId, createdAt])
+}
+
+model LearningFinding {
+  id           String         @id @default(cuid())
+  sourceId     String
+  source       LearningSource @relation(fields: [sourceId], references: [id])
+  category     String
+  provenance   String
+  statement    String         @db.Text
+  quotation    String         @db.Text
+  locator      String
+  seconds      Int?
+  verification Json?
+  relations    Json?
+  selectedForStrategy Boolean @default(false)
+  checkpointKey String? @unique @db.Char(64)
+  reviewedText String?        @db.Text
+  approval     String         @default("draft")
+  condition    Json?
+  revision     Int            @default(0)
+  createdAt    DateTime       @default(now())
+
+  @@index([sourceId, approval])
+}
+
+model LearningBacktest {
+  id           String             @id @default(cuid())
+  collectionId String
+  collection   LearningCollection @relation(fields: [collectionId], references: [id])
+  symbol       String
+  snapshot     Json
+  results      Json
+  createdAt    DateTime           @default(now())
+
+  @@index([collectionId, createdAt])
+}
+
+model LearningStrategy {
+  id           String             @id @default(cuid())
+  collectionId String
+  collection   LearningCollection @relation(fields: [collectionId], references: [id])
+  name         String
+  ruleVersions Json
+  activatedAt  DateTime?
+  draftSourceId String? @unique
+  archivedAt DateTime?
+  previousVersionId String?
+  ruleSnapshot Json?
+  createdAt    DateTime           @default(now())
+
+  @@index([collectionId, createdAt])
+}
+
+model YouTubeQuota {
+  day          String @id @db.VarChar(10)
+  units        Int    @default(0)
+  connection   String?
+}
+
+model YouTubePlaylist {
+  id          String  @id @db.VarChar(100)
+  title       String? @db.VarChar(255)
+  description String? @db.Text
+  videoIds    Json
+  sourceId    String? @unique
+}
+
+model YouTubeVideo {
+  id          String @id @db.Char(11)
+  sourceId    String? @unique
+  title       String @db.VarChar(255)
+  description String @db.Text
+  thumbnails  Json
+  duration    String?
+  transcript  VideoTranscript?
+}
+
+model VideoTranscript {
+  videoId   String @id @db.Char(11)
+  video     YouTubeVideo @relation(fields: [videoId], references: [id])
+  language  String
+  automatic Boolean
+  text      String @db.LongText
+  sections  Json
+  createdAt DateTime @default(now())
+}
+
+model ImportJob {
+  id          String @id @db.VarChar(120)
+  kind        String
+  target      String
+  status      String
+  attempts    Int @default(0)
+  progress    Int @default(0)
+  total       Int @default(0)
+  error       String?
+  availableAt DateTime @default(now())
+  lease       String?
+  autoAnalyze Boolean @default(false)
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, availableAt])
+}
+
+model LearningAnalysis {
+  sourceId    String
+  start       Int
+  end         Int
+  findings    Json
+  createdAt   DateTime @default(now())
+
+  @@id([sourceId, start])
+}
+
+
+model LearningSectionLog {
+  sourceId    String
+  source      LearningSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  section     Int
+  status      String
+  attempts    Int @default(0)
+  failures    Int @default(0)
+  errorType   String?
+  message     String?
+  retryAt     DateTime?
+  stagedExtraction Json?
+  updatedAt   DateTime @updatedAt
+
+  @@id([sourceId, section])
+}
+
+model HistoricalCandle {
+  conId     Int
+  timeframe String   @db.VarChar(3)
+  startsAt  DateTime
+  open      Float
+  high      Float
+  low       Float
+  close     Float
+  volume    Float?
+
+  @@id([conId, timeframe, startsAt])
+}
+
+model ResearchRisk {
+  id       Int  @id
+  settings Json
+}
+
+model ResearchDecision {
+  id         String   @id @default(cuid())
+  strategyId String
+  symbol     String
+  details    Json
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
