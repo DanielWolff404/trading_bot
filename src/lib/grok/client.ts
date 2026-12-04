@@ -160,7 +160,8 @@ class GrokClient {
     return analysis;
   }
 
-  async structured<T extends z.ZodType, Result = z.output<T>>(name: string, schema: T, prompt: string, instructions?: string, outputTokens = maxOutputTokens, decode?: (value: unknown) => Result, onAttempt?: () => void): Promise<Result> {
+  async structured<T extends z.ZodType, Result = z.output<T>>(name: string, schema: T, prompt: string, instructions?: string, outputTokens = maxOutputTokens, decode?: (value: unknown) => Result, onAttempt?: () => void,
+    onReceipt?: (id: string, usage: z.output<typeof UsageSchema> | undefined) => void): Promise<Result> {
     if (!this.hasApiKey() || !this.model) throw new GrokApiError("Configure Grok in .env.", 503);
     if (Date.now() < this.retryAt) throw new GrokApiError("xAI rate limit cooldown.", 429, this.retryAt);
 
@@ -184,7 +185,7 @@ class GrokClient {
       throw new GrokRequestSizeError("The structured request exceeds the request size limit.", 400);
     }
 
-    const id = reserveRequest(this.model, this.config.limits, outputTokens, inputTokens);
+    const id = reserveRequest(this.model, this.config.limits, outputTokens, inputTokens, name === "course_assessment");
     let response: unknown;
     try {
       response = (await this.client.post<unknown>("/chat/completions", body)).data;
@@ -206,6 +207,7 @@ class GrokClient {
     if (receipt.success) {
       const usage = UsageSchema.safeParse(receipt.data.usage);
       recordUsage(id, this.model, usage.data, receipt.data.id);
+      onReceipt?.(id, usage.data);
     } else recordUsage(id, this.model);
     const envelope = GrokResponseSchema.safeParse(response);
     if (!envelope.success) {

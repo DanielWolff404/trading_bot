@@ -1,0 +1,105 @@
+contradiction	cmx6kzusg00n413w8ke3sc4o4	cmx6l24tn00nn13w8b0k62ouf	context-resolved	The equilibrium measurement follows the latest upswing or downswing, depending on trend direction.
+contradiction	cmx6m5o3n006baeiq5wjvfl6e	cmx7f5sfn0023k0b653gmm4im	context-resolved	The isolated gap can be invalidated while a second stacked gap remains valid. The excerpt does not support a universal reversal rule.
+contradiction	cmx6m5o3n006aaeiqqvm76r3u	cmx7f5sfn0023k0b653gmm4im	context-resolved	The isolated gap can be invalidated while a second stacked gap remains valid. The excerpt does not support a universal reversal rule.
+contradiction	cmx7htjdd00jv10s4cowo04tk	cmx7hysb000l910s4r7b33sd6	context-resolved	The definition describes a bearish gap. The chart example describes buying out of a bullish gap.
+contradiction	cmx7iyv1v00ux10s4c2e5hxzb	cmx7j2ipw00vs10s4ruuy5db0	context-resolved	The instructor describes an earlier rebalance and a later move after that rebalance.
+contradiction	cmx7iyv1v00ux10s4c2e5hxzb	cmx7j2ipw00vt10s4z3em1am4	context-resolved	Removing the previously balanced gap is consistent with the instructor describing a later move as distinct from the original fill.
+contradiction	cmx7iwafc00ub10s4on600pjk	cmx7j2ipw00vt10s4z3em1am4	context-resolved	The first excerpt identifies two initial gaps. The second discusses removing a gap after it has already been balanced.
+contradiction	cmx7jac8q00y110s4wnqhb4lv	cmx7jcx2d00yt10s4gx7kpsxw	context-resolved	The first example removes a gap after price closes above a high without using it. The second illustrates valid stacked gaps before they rebalance.
+duplicate	cmx6kg94k00ha13w8pvsdvmoy	cmx6kkehb00ii13w800ltd3dh	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx6kt4hd00l113w8lpubxius	cmx6kulre00li13w8gd1kbbsk	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx6kzusg00n413w8ke3sc4o4	cmx6l24tn00nm13w8pla78f7d	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx6l4zte00ol13w8pgtb1lx8	cmx6l9laa0002wwifpbv7qma4	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx6kqqhg00kf13w8m6rzzmoo	cmx6l9laa0006wwifbuhizwh9	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx6kt4hd00l113w8lpubxius	cmx6lc4ob000nwwif4xztkd9p	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx6l9laa0006wwifbuhizwh9	cmx6lca29000swwifzjawiq4y	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx6lc4ob000nwwif4xztkd9p	cmx6lha3b0002aeiq80medpwq	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx6lu5xe003aaeiq2caz4iwk	cmx6lwnmw003uaeiq8kxopaqb	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx6ljs01000gaeiqfhhtxm59	cmx6m0izn004xaeiqtpq5jq0g	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx6knyws00jf13w81rcbbjax	cmx6m33to005kaeiqw67mg0q8	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx6m33to005kaeiqw67mg0q8	cmx6m5o3n006baeiq5wjvfl6e	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7ezcir000ek0b6xh448h5v	cmx7f1tja000wk0b6bb506mrz	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7ezcir000ek0b6xh448h5v	cmx7f1tja000yk0b6qallaoyh	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7ezcir000ek0b6xh448h5v	cmx7f1tja000zk0b6ctjt69yi	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx6m5o3n006baeiq5wjvfl6e	cmx7f5sfn0022k0b6jr9hi7v9	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx6m5o3n006aaeiqqvm76r3u	cmx7f5sfn0022k0b6jr9hi7v9	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7f1tja000yk0b6qallaoyh	cmx7f89ft002qk0b68jqxfx07	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx7f1tja000wk0b6bb506mrz	cmx7f89ft002qk0b68jqxfx07	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7fmi9s004010s4sky18sx3	cmx7g0l5j007y10s4s4g9qne5	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7g1yjp008h10s44f5d3ocs	cmx7g8in600ac10s4jdjyy4hl	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7g8in600ac10s4jdjyy4hl	cmx7gaviw00at10s4su1cc4jx	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7g38w6008u10s4w34b207o	cmx7gaviw00av10s4e4h0twd4	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7gldts00e610s42zqihwpo	cmx7gnqo400eo10s4wfzr8o2f	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7gnqo400eq10s43adaqy9m	cmx7gue6t00gs10s49pn2bkcf	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7gnqo400eo10s4wfzr8o2f	cmx7gue6t00gs10s49pn2bkcf	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7gue6t00gs10s49pn2bkcf	cmx7hxcbf00kq10s4dmj0oxrk	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx6lzbok004naeiqahmk0ddj	cmx7i1akf00lu10s43kqbfql7	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx6lzbok004naeiqahmk0ddj	cmx7i1akf00lv10s4agn821ru	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7i526s00mr10s4wnnwestz	cmx7i93jl00o210s4g25nwoq1	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7i7n0h00nh10s4x0s6qujw	cmx7ibo1i00os10s40qpyb58y	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7i526s00mr10s4wnnwestz	cmx7ibo1i00os10s40qpyb58y	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7hysb000l810s4fldoyxxq	cmx7ie60200pd10s43slzqc59	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7iogj700s410s4t86gnqy4	cmx7iusiw00to10s4nhwuv1eu	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7ie60200pg10s4haux7lwi	cmx7iusiw00to10s4nhwuv1eu	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7ifj6p00pv10s4zth18e6l	cmx7iusiw00tp10s432p20vup	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7iwafc00ua10s4d69qwbbh	cmx7j536r00wi10s4ldssgash	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7j05ek00vb10s4tfivvvtt	cmx7jac8q00xz10s41vt22jyh	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx7j05ek00vb10s4tfivvvtt	cmx7jac8q00y110s4wnqhb4lv	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7jac8q00y010s4nhlxfehd	cmx7jbq9d00yi10s4atpbx9wb	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx7jac8q00xz10s41vt22jyh	cmx7jbq9d00yi10s4atpbx9wb	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx7iyv1v00ux10s4c2e5hxzb	cmx7jbq9d00yi10s4atpbx9wb	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7jac8q00y110s4wnqhb4lv	cmx7jbq9d00yj10s4hdhioj0s	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7j05ek00vb10s4tfivvvtt	cmx7jbq9d00yj10s4hdhioj0s	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7j536r00wi10s4ldssgash	cmx7jcx2d00yt10s4gx7kpsxw	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7jac8q00xz10s41vt22jyh	cmx7jeav300za10s4d8u0e5dx	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7ji26t010b10s4grjehkm9	cmx7jm17p011h10s4t9g8uvy5	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7ji26t010a10s47oqtm6h4	cmx7jpp6d012810s4641ubida	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7jkk0p010v10s4qxw45odd	cmx7jr2uf012q10s4aibxqtof	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7jkk0p010w10s4j9mgocw7	cmx7jr2uf012q10s4aibxqtof	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx7jkk0p010v10s4qxw45odd	cmx7jtnlx013f10s4sre95ipb	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx7jkk0p010w10s4j9mgocw7	cmx7k6f94014q10s4fqi331om	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx8w6v0b000i2dqmdda2bbkr	cmx8wig90003i2dqmvuabpknm	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8wsqpu006l2dqm0gr0mm21	cmx8wu0yn006y2dqmmfpqjjum	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8x0go6008p2dqmezkbnpch	cmx8x1r1u00922dqmx5s6hk2f	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8w6v0b000i2dqmdda2bbkr	cmx8xarkh00be2dqmsx5rosk8	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8wxzex00852dqm8rgswmhx	cmx8xrh7q00cv2dqmqs2xo0oi	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8wrg9100632dqmaliol0vm	cmx8xrh7q00cv2dqmqs2xo0oi	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8xrh7q00cw2dqm63vocjyp	cmx8xsufi00db2dqm4pr5ci4w	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8xrh7q00cv2dqmqs2xo0oi	cmx8xsufi00db2dqm4pr5ci4w	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8x6w7600ae2dqmdqxkt2e4	cmx8xsufi00db2dqm4pr5ci4w	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8xsufi00db2dqm4pr5ci4w	cmx8xvc3400dv2dqm78ewwvqj	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8xrh7q00cw2dqm63vocjyp	cmx8xvc3400dw2dqmy28xpu1q	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx8xrh7q00cw2dqm63vocjyp	cmx8xxwov00ej2dqm8cnc7daa	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx8xrh7q00cv2dqmqs2xo0oi	cmx8xxwov00ej2dqm8cnc7daa	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx8y0hb900fa2dqm3x2gyap2	cmx8y1rng00fo2dqmsel9ccgn	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx8y1rng00fn2dqm6yp3d9bs	cmx8y5q1j00gv2dqmqegm56vu	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8xxwov00el2dqmkx8gnhnq	cmx8y5q1j00gv2dqmqegm56vu	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx8xxwov00ej2dqm8cnc7daa	cmx8y6zwb00h82dqml4c9dk95	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8xvc3400dw2dqmy28xpu1q	cmx8y6zwb00h82dqml4c9dk95	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx8xxwov00ek2dqmnx6y65z0	cmx8yftzx00jh2dqmgslh1uzs	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx8ysca800oc2dqmdpsqj4xp	cmx8ysuki00om2dqmc55rdxdt	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx8ysuki00om2dqmc55rdxdt	cmx8ytmwz00p12dqmntdhdeyb	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx8ysca800od2dqmk6ov4b1d	cmx8ytmwz00p12dqmntdhdeyb	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx8ysca800oc2dqmdpsqj4xp	cmx8ytmwz00p12dqmntdhdeyb	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx8z00r700sd2dqmhdlxvjoj	cmx8z193v00sv2dqmwbjjsq7g	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx8z20dt00th2dqm4z0lax7x	cmx8z3of500u72dqme3t1q5uv	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8z193v00sx2dqmwt5f1fh1	cmx8z3of600u82dqm3o8uhb2k	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8z4y4z00ut2dqmqd023gns	cmx8z6vtb00vu2dqmr569jkh2	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx8ysuki00om2dqmc55rdxdt	cmx8z8zzx00wx2dqms70mz1uy	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx8ysca800od2dqmk6ov4b1d	cmx8z8zzx00wx2dqms70mz1uy	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx8ysca800oc2dqmdpsqj4xp	cmx8z8zzx00wx2dqms70mz1uy	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx8zhewz011g2dqmrx0ezs7v	cmx8zjzh5012s2dqmhla9d2ij	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8zmatd013x2dqmlcgwgasf	cmx8znwng014t2dqmjdrr1w9a	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx904g8801ed2dqm7kws2com	cmx905lq901ex2dqmrhc2ev8n	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx901eq601cj2dqm2gqcyips	cmx905lq901ey2dqmbiu04rgh	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx907jnr01g02dqm821pk6tq	cmx9086hn01gc2dqmx4krwuqe	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx9094mk01gw2dqm9yloy2jj	cmx909pt401h82dqmwnktsj16	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx9094mk01gv2dqmt2qzk8vo	cmx909pt401h82dqmwnktsj16	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx9086hn01gd2dqmmwyvy3cj	cmx909pt401h82dqmwnktsj16	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8zu5rz01892dqm0ajxolgj	cmx90c6bv01ii2dqm1sp53gad	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx8zu5rz01882dqm8tvpmumk	cmx90c6bv01ii2dqm1sp53gad	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx8zp4sj015i2dqmcpjzu2rx	cmx90c6bv01ii2dqm1sp53gad	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8zu5rz01892dqm0ajxolgj	cmx90c6bv01ij2dqmhjhj8ol4	overlap	The extracted statements share a concept, but their scope, example, or detail differs.
+duplicate	cmx8zu5rz01882dqm8tvpmumk	cmx90c6bv01ij2dqmhjhj8ol4	same-claim	The two extracted statements repeat the same substantive claim.
+duplicate	cmx8zp4sj015i2dqmcpjzu2rx	cmx90c6bv01ij2dqmhjhj8ol4	distinct	The extracted statements describe separate claims or examples.
+duplicate	cmx909pt401h82dqmwnktsj16	cmx90dbqq01j32dqmrg1fahaf	same-claim	The two extracted statements repeat the same substantive claim.

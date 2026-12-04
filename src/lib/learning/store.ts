@@ -4,8 +4,8 @@ import { z } from "zod";
 import { configManager } from "../../config";
 import { GrokApiError, GrokRequestSizeError, GrokStructuredOutputError, initializeGrokClient } from "../grok/client";
 import {
-  canReserveBudget, dailyBudgetMessage, dailyLimitMessage, getGrokSettings, getPricing, getUsage, GrokLimitError,
-  isDailyBudgetReason, minuteLimitMessage, requiredBudgetUsd, saveGrokSettings, type GrokSettings,
+  assessmentPriorityMessage, assessmentPriorityUntil, canReserveBudget, dailyBudgetMessage, dailyLimitMessage, getGrokSettings, getPricing, getUsage, GrokLimitError,
+  isDailyBudgetReason, minuteLimitMessage, requiredBudgetUsd, saveGrokSettings, maximumDailyBudgetUsd, type GrokSettings,
 } from "../grok/usage";
 import { fileSections, LearningError, textSections, youtubeSource } from "./import";
 import { allowedCondition, collectionId, collectionName, concepts, sectionSchema, type Section, type reviewSchema } from "./types";
@@ -255,7 +255,7 @@ export async function importMissingTranscriptFiles(form: FormData) {
 }
 
 type VerifiedFinding = Omit<z.infer<typeof findingSchema>, "relationships" | "excerpt"> &
-  Pick<Section, "locator" | "seconds"> & { quotation: string; sourceId: string; relations: { findingId: string; kind: string }[]; verification: Prisma.InputJsonObject };
+  Pick<Section, "locator" | "seconds"> & { quotation: string; sourceId: string; relations: { findingId: string; kind: string }[]; verification: Prisma.InputJsonObject; educationalReview: Prisma.InputJsonObject };
 
 export function learningGrok() {
   const { apiKey, model, ...limits } = configManager.getGrokConfig();
@@ -294,7 +294,13 @@ export async function setLearningPaused(paused: boolean) {
 export async function updateLearningGrokSettings(settings: GrokSettings) {
   await collection();
   await withCollectionLock(async (tx) => {
-    saveGrokSettings(settings);
+    const { budgetUsd, ...quota } = settings;
+    const limits = configManager.getGrokConfig();
+    if (budgetUsd !== undefined && budgetUsd !== getUsage(limits).limits.budgetUsd) {
+      throw new LearningError("The daily spending limit is managed by server configuration.", 422);
+    }
+    const current = getGrokSettings(limits.perDay);
+    saveGrokSettings({ ...quota, budgetUsd: Math.min(current.budgetUsd ?? limits.budgetUsd, maximumDailyBudgetUsd) });
     await tx.learningCollection.updateMany({
       where: { id: collectionId, OR: [{ queueBlockedReason: { startsWith: dailyBudgetMessage } },
         { queueBlockedReason: { in: [dailyLimitMessage, minuteLimitMessage] } }] },
@@ -313,6 +319,9 @@ async function claimLearning() {
       const reason = queue.queueBlockedReason;
       if (reason === dailyLimitMessage) {
         if (getUsage(config).remainingRequests === 0) return { delay: Math.min(30_000, +queue.queueBlockedUntil - +now) };
+      } else if (reason === assessmentPriorityMessage) {
+        const until = assessmentPriorityUntil();
+        if (until > +now) return { delay: Math.min(30_000, until - +now) };
       } else if (reason && isDailyBudgetReason(reason)) {
         const required = requiredBudgetUsd(reason);
         if (required !== undefined && !canReserveBudget(getUsage(config), required)) {
@@ -450,6 +459,10 @@ export async function processLearningSectionBatch() {
     const previous = staged.success ? staged.data.references : await db.learningFinding.findMany({
       where: {
         source: { collectionId }, approval: { not: "rejected" },
+        AND: [{ OR: [
+          { verification: { equals: Prisma.DbNull } },
+          { NOT: { verification: { path: "$.support", equals: "unsupported" } } },
+        ] }],
         ...(terms.length && { OR: [...new Set(terms)].map((term) => ({ statement: { contains: term } })) }),
       },
       select: { id: true, statement: true, provenance: true },
@@ -533,14 +546,13 @@ export async function processLearningSectionBatch() {
       const verdicts = new Map(audited.map((verdict) => [verdict.candidate, verdict]));
       candidates.forEach(({ section: number, quotation, statement, category, provenance: proposed }, index) => {
         const { support, relations: proposedRelations, condition } = verdicts.get(index)!;
-        if (support === "unsupported") return;
-        const provenance = support === "direct" && proposed === "source" ? "source" : "interpretation";
+        const provenance = support !== "inference" && proposed === "source" ? "source" : "interpretation";
         const relations = proposedRelations.flatMap(({ reference, kind }) =>
           previous[reference]?.provenance === provenance ? [{ findingId: previous[reference].id, kind }] : []);
         const section = batch.find((item) => item.number === number)!;
         const seconds = section.seconds ?? (locate ??= citationTimes(sections))(quotation);
         const locator = seconds === null ? section.locator : videoTime(seconds);
-        const draft = provenance === "source" && !relations.some(({ kind }) => kind === "contradiction") &&
+        const draft = support === "direct" && provenance === "source" && !relations.some(({ kind }) => kind === "contradiction") &&
           allowedCondition(category, condition) ? condition : null;
         const key = JSON.stringify([provenance, category, statement, quotation]);
         const checkpointKey = createHash("sha256").update(JSON.stringify([`${id}:${number - 1}`, key])).digest("hex");
@@ -549,6 +561,9 @@ export async function processLearningSectionBatch() {
         checkpoint.findings.push({
           category, provenance, statement, quotation, relations, sourceId: id, locator, seconds,
           verification: { version: 1, draft, support },
+          educationalReview: support === "unsupported"
+            ? { status: "rejected", reason: "The extraction evidence check found that the excerpt does not support the claim." }
+            : { status: "pending" },
           checkpointKey,
         });
       });
@@ -655,13 +670,30 @@ export async function auditSavedFinding(id: string) {
     references[reference]?.provenance === provenance ? [{ findingId: references[reference].id, kind }] : []);
   const draft = support === "direct" && provenance === "source" && !relations.some(({ kind }) => kind === "contradiction") &&
     allowedCondition(finding.category, condition) ? condition : null;
-  const saved = await db.learningFinding.updateMany({
-    where: { id, revision: finding.revision },
-    data: { provenance, relations, seconds: finding.seconds ?? citationTimes(sections)(finding.quotation),
-      verification: { version: 1, draft, support }, revision: { increment: 1 },
-      ...(support === "unsupported" ? { approval: "rejected" } : {}) },
+  const verification = { version: 1, draft, support };
+  const seconds = finding.seconds ?? citationTimes(sections)(finding.quotation);
+  const educationalReview = support === "unsupported" ? {
+    status: "rejected",
+    reason: "The transcript excerpt does not support the extracted claim.",
+  } : undefined;
+  await db.$transaction(async (tx) => {
+    const saved = await tx.learningFinding.updateMany({
+      where: { id, revision: finding.revision },
+      data: { provenance, relations, seconds, verification, educationalReview, revision: { increment: 1 } },
+    });
+    if (!saved.count) throw new LearningError("This finding changed during the evidence review.", 409);
+    await tx.educationalReviewEvent.create({ data: {
+      id: createHash("sha256").update(JSON.stringify([id, "automated-evidence", finding.revision])).digest("hex"),
+      subject: id,
+      detail: {
+        kind: "automated-evidence", sourceId: finding.sourceId, statement: finding.statement,
+        quotation: finding.quotation, locator: finding.locator,
+        original: { provenance: finding.provenance, seconds: finding.seconds,
+          relations: finding.relations as Prisma.InputJsonValue ?? null },
+        result: { provenance, seconds, relations, verification, ...(educationalReview && { educationalReview }) },
+      },
+    } });
   });
-  if (!saved.count) throw new LearningError("This finding changed during the evidence review.", 409);
 }
 
 export async function review(input: z.infer<typeof reviewSchema>) {
@@ -685,12 +717,4 @@ export async function selectedRules(ids: string[]) {
     orderBy: { id: "asc" }, include: { source: { select: citation } },
   }).then((rules) => rules.filter(({ verification }) =>
     (verification as { support?: string } | null)?.support === "direct"));
-}
-
-export async function retrieveKnowledge(terms: string[], exclude: string[]) {
-  return db.learningFinding.findMany({
-    where: { source: { collectionId }, approval: "approved", provenance: "source", id: { notIn: exclude },
-      OR: terms.slice(0, 18).map((term) => ({ statement: { contains: term } })) },
-    orderBy: { id: "asc" }, take: 4, include: { source: { select: citation } },
-  });
 }

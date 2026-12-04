@@ -314,7 +314,11 @@ test("resumes a staged audit after the budget pause and rejects a plausible but 
     mockAvailableUsd = 0.01152;
     await processLearningSectionBatch();
     expect(mockStructured.mock.calls.map(([name]) => name)).toEqual(["learning_sections", "learning_evidence", "learning_evidence"]);
-    expect(mockSave).not.toHaveBeenCalled();
+    expect(mockSave).toHaveBeenCalledWith({
+      data: [expect.objectContaining({ educationalReview: expect.objectContaining({ status: "rejected" }),
+        verification: { version: 1, draft: null, support: "unsupported" } })],
+      skipDuplicates: true,
+    });
     expect(mockSource.cursor).toBe(1);
   } finally { jest.useRealTimers(); }
 });

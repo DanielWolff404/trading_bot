@@ -82,3 +82,34 @@ test("keeps an unresolved reservation through rollover and replaces it only with
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test("caps legacy budget settings and prioritizes assessment across clients under the same cap", () => {
+  const directory = mkdtempSync(join(tmpdir(), "ghost-grok-assessment-"));
+  const cwd = jest.spyOn(process, "cwd").mockReturnValue(directory);
+  const { mkdirSync, writeFileSync } = jest.requireActual<typeof import("node:fs")>("node:fs");
+  jest.useFakeTimers().setSystemTime(new Date("2026-12-05T00:00:00Z"));
+  try {
+    mkdirSync(join(directory, ".grok-usage"));
+    writeFileSync(join(directory, ".grok-usage", "settings.json"), JSON.stringify({
+      perDay: null, batchSize: 5, budgetUsd: 1,
+    }));
+    jest.isolateModules(() => {
+      const usage = jest.requireActual<typeof import("../src/lib/grok/usage")>("../src/lib/grok/usage");
+      const limits = { perMinute: 3, perDay: null, budgetUsd: 1 };
+      expect(usage.getUsage(limits).limits.budgetUsd).toBe(0.5);
+      expect(() => usage.saveGrokSettings({ perDay: null, batchSize: 5, budgetUsd: 1 })).toThrow("$0.50");
+      usage.prioritizeAssessment(Date.now() + 1000);
+      expect(() => usage.reserveRequest("grok-4.3", limits)).toThrow("course assessment");
+      expect(() => usage.reserveRequest("grok-4.3", limits, 300_000, 10, true)).toThrow("daily budget");
+      const id = usage.reserveRequest("grok-4.3", limits, 512, 8192, true);
+      expect(usage.getUsage(limits)).toMatchObject({ requests: 1, reservedUsd: 0.01152 });
+      usage.recordUsage(id, "grok-4.3", { prompt_tokens: 200, completion_tokens: 40 });
+      jest.advanceTimersByTime(1000);
+      expect(usage.reserveRequest("grok-4.3", limits)).toBeTruthy();
+    });
+  } finally {
+    cwd.mockRestore();
+    jest.useRealTimers();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

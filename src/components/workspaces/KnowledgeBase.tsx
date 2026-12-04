@@ -1,3 +1,6 @@
+"use client";
+
+import { educationalReviewSchema, evidenceStatus as educationalStatus, matchingTopics, topicSchema } from "@/lib/learning/knowledge-evidence";
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -30,7 +33,7 @@ function CourseSummary({ summary, evidence, title = "Consolidated knowledge" }: 
                     const finding = evidence.get(id);
                     return finding && <details key={id}><summary className={muted}>
                       <Citation {...finding.source} seconds={finding.seconds} locator={finding.locator} />
-                      {" · " + evidenceStatus(finding)}
+                      {" · " + educationLabels[educationalStatus(finding)]}
                     </summary><blockquote className="my-1 border-l border-slate-600 pl-3 text-sm">{finding.quotation}</blockquote></details>;
                   })}
                 </li>)}
@@ -55,12 +58,18 @@ function CourseSummary({ summary, evidence, title = "Consolidated knowledge" }: 
   </details>;
 }
 
-const topics = [
-  ["Liquidity Sweeps", /sweep|swept/i], ["Break of Structure", /break of structure|\bbos\b/i],
-  ["Fair Value Gaps", /fair value gap|\bfvg\b/i], ["Inverse Fair Value Gaps", /inverse fair value gap|\bifvg\b/i],
-  ["Equilibrium", /equilibrium|midpoint/i], ["SMT Divergence", /\bsmt\b/i],
-  ["Daily Bias", /daily bias/i], ["Time Theory", /time theory/i], ["Order Flow", /order flow/i],
-] as const;
+const educationLabels = {
+  verified: "Verified educational knowledge",
+  "pending-review": "Pending evidence review",
+  extracted: "Extracted knowledge",
+  rejected: "Rejected evidence",
+  interpretation: "AI interpretation",
+} as const;
+
+function educationalFinding(finding: Finding) {
+  const result = educationalReviewSchema.safeParse(finding.educationalReview);
+  return educationalStatus(finding) === "verified" && result.success && result.data.status === "verified" ? result.data : null;
+}
 
 export function evidenceStatus(finding: Finding) {
   const support = (finding.verification as { support?: string } | null)?.support;
@@ -94,13 +103,14 @@ export function KnowledgeBase({ data }: { data: Pick<Dashboard, "findings" | "kn
   const selection = useFindingSelection();
   const { findings, knowledge } = data;
   const byId = new Map(findings.map((finding) => [finding.id, finding]));
-  const statuses = ["Verified", "Pending evidence review", "Rejected", "AI interpretation"];
+  const statuses = Object.values(educationLabels);
   const linked = new Set(knowledge.links.filter(({ kind }) => kind === relation).flatMap(({ findingIds }) => findingIds));
   const matching = findings.filter((finding) => {
-    const text = `${finding.statement} ${finding.reviewedText ?? ""} ${finding.quotation} ${finding.source.title}`;
+    const education = educationalFinding(finding);
+    const text = `${education?.statement ?? ""} ${finding.statement} ${finding.reviewedText ?? ""} ${finding.quotation} ${finding.source.title}`;
     return (!selectedOnly || selection.ids.has(finding.id)) && (!category || knowledgeCategory(finding.category) === category) &&
-      (!status || evidenceStatus(finding) === status) && (!relation || linked.has(finding.id)) &&
-      (!topic || topics.find(([label]) => label === topic)?.[1].test(text)) &&
+      (!status || educationLabels[educationalStatus(finding)] === status) && (!relation || linked.has(finding.id)) &&
+      (!topic || (education?.topics ?? matchingTopics([finding.category, text])).some((label) => label === topic)) &&
       text.toLowerCase().includes(query.trim().toLowerCase());
   });
   const visibleVerified = matching.filter((finding) => evidenceStatus(finding) === "Verified");
@@ -114,19 +124,22 @@ export function KnowledgeBase({ data }: { data: Pick<Dashboard, "findings" | "kn
   }
   return <>
     <section className={`${panel} grid gap-3`}>
-      <h2 className="font-semibold">Evidence review</h2>
+      <h2 className="font-semibold">Educational evidence review</h2>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {statuses.map((label) => <div key={label}><dt className={muted}>{label}</dt>
-          <dd className="font-mono text-lg">{findings.filter((finding) => evidenceStatus(finding) === label).length}</dd></div>)}
+          <dd className="font-mono text-lg">{findings.filter((finding) => educationLabels[educationalStatus(finding)] === label).length}</dd></div>)}
       </dl>
-      <p className={muted}>{findings.filter(({ verification }) => verification).length} of {findings.length} findings have a semantic evidence verdict</p>
+      <p className={muted}>{findings.filter((finding) => {
+        const status = educationalStatus(finding);
+        return status === "verified" || status === "rejected";
+      }).length} of {findings.length} findings have an educational disposition</p>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <Field label="Search knowledge"><input type="search" className={control} value={query} onChange={(event) => setQuery(event.target.value)} /></Field>
         <Field label="Category"><select className={control} value={category} onChange={(event) => setCategory(event.target.value)}>
           <option value="">All categories</option>{knowledgeCategories.map((label) => <option key={label}>{label}</option>)}
         </select></Field>
         <Field label="Subcategory"><select className={control} value={topic} onChange={(event) => setTopic(event.target.value)}>
-          <option value="">All subcategories</option>{topics.map(([label]) => <option key={label}>{label}</option>)}
+          <option value="">All subcategories</option>{topicSchema.options.map((label) => <option key={label}>{label}</option>)}
         </select></Field>
         <Field label="Evidence status"><select className={control} value={status} onChange={(event) => setStatus(event.target.value)}>
           <option value="">All statuses</option>{statuses.map((label) => <option key={label}>{label}</option>)}
@@ -145,7 +158,7 @@ export function KnowledgeBase({ data }: { data: Pick<Dashboard, "findings" | "kn
           <button type="button" className={button} disabled={!selection.ready} onClick={viewSelected}>View selected findings</button>
           <button type="button" className={button}
             disabled={!selection.ready || visibleVerified.every(({ id }) => selection.ids.has(id))}
-            onClick={() => selection.update(visibleVerified.map(({ id }) => id), true)}>Select all visible verified findings</button>
+            onClick={() => selection.update(visibleVerified.map(({ id }) => id), true)}>Select all visible strategy-eligible findings</button>
           <button type="button" className={button} disabled={!selection.ready || !selection.ids.size}
             onClick={selection.clearAll}>Clear selection</button>
           <Link className={button} href="/?page=strategy-builder" onClick={(event) => {
@@ -163,7 +176,7 @@ export function KnowledgeBase({ data }: { data: Pick<Dashboard, "findings" | "kn
     <div className="grid gap-3 xl:grid-cols-2">
       {matching.map((finding) => <article key={finding.id} className={panel}>
         <Evidence finding={finding} related={byId} />
-        {evidenceStatus(finding) === "Pending evidence review" && !finding.verification && <VerifyCitation finding={finding} />}
+        {evidenceStatus(finding) === "Pending evidence review" && !finding.verification && !educationalFinding(finding) && <VerifyCitation finding={finding} />}
         {(evidenceStatus(finding) === "Verified" || selection.ids.has(finding.id)) && <label className="mt-3 flex gap-2 text-sm">
           <input type="checkbox" disabled={!selection.ready} checked={selection.ids.has(finding.id)}
             onChange={(event) => selection.update([finding.id], event.target.checked)} />
@@ -175,14 +188,24 @@ export function KnowledgeBase({ data }: { data: Pick<Dashboard, "findings" | "kn
 }
 
 export function Evidence({ finding, related }: { finding: Finding; related?: ReadonlyMap<string, Finding> }) {
+  const education = educationalFinding(finding);
+  const review = educationalReviewSchema.safeParse(finding.educationalReview);
   const relations = (finding.verification ? finding.relations : null) as { findingId: string; kind: string }[] | null;
   return <>
     <p className="text-xs font-medium uppercase tracking-wide text-emerald-300">{finding.category} · {
       finding.provenance === "source" ? "Source-derived" : "AI interpretation"
-    } · {evidenceStatus(finding)} · {finding.approval}</p>
+    } · {educationLabels[educationalStatus(finding)]} · Strategy rule {finding.approval}</p>
     <p className="my-2 text-sm">{finding.statement}</p>
     <blockquote className="mb-2 border-l border-slate-600 pl-3 text-sm text-slate-300">{finding.quotation}</blockquote>
     <Citation {...finding.source} seconds={finding.seconds} locator={finding.locator} />
+    {review.success && review.data.status === "rejected" && <p className={muted}>{review.data.reason}</p>}
+    {education && <div className="mt-2 border-t border-slate-800 pt-2">
+      <p className="text-sm">{education.statement}</p>
+      {education.citation && <>
+        <blockquote className="border-l border-slate-600 pl-3 text-sm text-slate-300">{education.citation.quotation}</blockquote>
+        <Citation {...finding.source} seconds={education.citation.seconds} locator={education.citation.locator} />
+      </>}
+    </div>}
     {related && relations?.map(({ findingId, kind }) => {
       const match = related.get(findingId);
       return match && <p key={`${findingId}:${kind}`} className={muted}>

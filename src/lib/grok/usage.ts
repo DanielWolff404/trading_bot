@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
+export const maximumDailyBudgetUsd = 0.50;
+
 export interface UsageLimits {
   perMinute: number;
   perDay: number | null;
@@ -51,6 +53,25 @@ const directory = join(process.cwd(), ".grok-usage");
 const lock = join(directory, "lock");
 const ledger = join(directory, "requests.json");
 const settingsFile = join(directory, "settings.json");
+const assessmentFile = join(directory, "assessment-priority.json");
+
+export function assessmentPriorityUntil() {
+  try {
+    return z.number().int().parse(JSON.parse(readFileSync(assessmentFile, "utf8")));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return 0;
+    throw error;
+  }
+}
+
+export function prioritizeAssessment(until: number) {
+  updateEntries(() => {
+    const temporary = join(directory, "assessment-priority.tmp");
+    writeFileSync(temporary, JSON.stringify(until), { mode: 0o600 });
+    renameSync(temporary, assessmentFile);
+  });
+}
+export const assessmentPriorityMessage = "Grok requests are reserved for the course assessment.";
 export const minuteLimitMessage = "Grok requests per minute limit reached.";
 export const dailyLimitMessage = "Grok daily request limit reached.";
 export const dailyBudgetMessage = "The remaining Grok daily budget cannot cover this request.";
@@ -78,6 +99,9 @@ export function getGrokSettings(defaultPerDay: number | null): GrokSettings {
 }
 
 export function saveGrokSettings(settings: GrokSettings) {
+  if (settings.budgetUsd !== undefined && settings.budgetUsd > maximumDailyBudgetUsd) {
+    throw new Error("The Grok daily spending limit cannot exceed $0.50.");
+  }
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const temporary = join(directory, `settings-${randomUUID()}.tmp`);
   writeFileSync(temporary, JSON.stringify(settings), { mode: 0o600 });
@@ -115,7 +139,7 @@ function summarize(entries: Entry[], now: number, limits: UsageLimits) {
   const publicLimits = {
     perMinute: settings.perMinute === undefined ? limits.perMinute : settings.perMinute,
     perDay: settings.perDay,
-    budgetUsd: settings.budgetUsd ?? limits.budgetUsd,
+    budgetUsd: Math.min(settings.budgetUsd ?? limits.budgetUsd, maximumDailyBudgetUsd),
   };
   const day = utcDay(now);
   const today = entries.filter((entry) => utcDay(entry.at) === day);
@@ -161,11 +185,15 @@ export class GrokLimitError extends Error {
   }
 }
 
-export function reserveRequest(model: string, limits: UsageLimits, outputTokens = maxOutputTokens, inputTokens = maxReservedInputTokens): string {
+export function reserveRequest(model: string, limits: UsageLimits, outputTokens = maxOutputTokens, inputTokens = maxReservedInputTokens, assessment = false): string {
   return updateEntries((entries) => {
     const now = Date.now();
     const usage = summarize(entries, now, limits);
     const reservedUsd = estimateUsd(model, inputTokens, outputTokens);
+    const priorityUntil = assessmentPriorityUntil();
+    if (!assessment && priorityUntil > now) {
+      throw new GrokLimitError(assessmentPriorityMessage, priorityUntil);
+    }
     const perMinute = usage.limits.perMinute;
     if (perMinute !== null && usage.recentRequests >= perMinute) {
       const recent = entries.filter(({ at }) => at > now - 60_000).sort((a, b) => a.at - b.at);

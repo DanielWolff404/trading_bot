@@ -154,7 +154,9 @@ if (args.includes("--dump-single-json")) {
 
     expect(await db.learningSource.findUnique({ where: { id: video.sourceId! } })).toMatchObject({ status: "queued" });
     await processLearningSectionBatch();
-    expect(await db.learningFinding.count({ where: { sourceId: video.sourceId! } })).toBe(1);
+    expect(await db.learningFinding.findMany({ where: { sourceId: video.sourceId! } })).toMatchObject([
+      { educationalReview: { status: "pending" }, approval: "draft" },
+    ]);
     expect(await db.learningAnalysis.findMany({ where: { sourceId: video.sourceId! } })).toMatchObject([{ start: 1 }]);
     await processLearningSectionBatch();
     expect(mockBatches).toEqual([[1, 2], [1]]);

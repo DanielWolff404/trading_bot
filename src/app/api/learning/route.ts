@@ -1,3 +1,6 @@
+import { answerCourseQuestion, educationInput } from "@/lib/learning/education";
+import { retrieveKnowledge } from "@/lib/learning/knowledge";
+import { topicSchema } from "@/lib/learning/knowledge-evidence";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { GrokApiError } from "@/lib/grok/client";
@@ -26,6 +29,7 @@ const exportQuery = z.discriminatedUnion("kind", [
 ]);
 const ruleIds = z.array(id).max(10).refine((ids) => new Set(ids).size === ids.length);
 const payload = z.discriminatedUnion("action", [
+  educationInput.extend({ action: z.literal("askCourse"), shareEvidence: z.literal(true) }),
   z.object({ action: z.literal("saveFindingSelection"), clear: z.boolean(),
     add: z.array(id), remove: z.array(id) })
     .refine(({ add, remove }) => add.length + remove.length <= selectionBatchSize),
@@ -127,6 +131,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ ...progress, imports }, { headers });
     }
     if (view === "knowledge") {
+      const topic = params.get("topic");
+      if (topic !== null) return NextResponse.json({ evidence: await retrieveKnowledge([topicSchema.parse(topic)]) }, { headers });
       const findings = await knowledgeFindings();
       return NextResponse.json({ findings, knowledge: consolidateFindings(findings) }, { headers });
     }
@@ -180,6 +186,7 @@ export async function POST(request: NextRequest) {
     if (!length || length > 16_384) throw new LearningError("Invalid request size.", 413);
     const input = payload.parse(await request.json().catch(() => null));
     switch (input.action) {
+      case "askCourse": return NextResponse.json(await answerCourseQuestion(input));
       case "saveFindingSelection": return NextResponse.json(await saveFindingSelection(input.clear, input.add, input.remove));
       case "saveGrokSettings":
         await updateLearningGrokSettings(input.settings);

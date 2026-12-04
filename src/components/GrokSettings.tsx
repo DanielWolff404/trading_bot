@@ -27,7 +27,6 @@ export function GrokSettings({ settings, usage }: { settings: NonNullable<GrokSt
   const [perMinute, setPerMinute] = useState(String(usage.limits.perMinute ?? 3));
   const [unlimited, setUnlimited] = useState(settings.perDay === null);
   const [perDay, setPerDay] = useState(String(settings.perDay ?? ""));
-  const [budgetUsd, setBudgetUsd] = useState(String(usage.limits.budgetUsd));
   const [batchSize, setBatchSize] = useState(settings.batchSize);
   const queryClient = useQueryClient();
   const save = useMutation({
@@ -35,7 +34,7 @@ export function GrokSettings({ settings, usage }: { settings: NonNullable<GrokSt
       const response = await fetch("/api/learning", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "saveGrokSettings", settings: { perMinute: minuteUnlimited ? null : Number(perMinute), perDay: unlimited ? null : Number(perDay), batchSize, budgetUsd: Number(budgetUsd) } }),
+        body: JSON.stringify({ action: "saveGrokSettings", settings: { perMinute: minuteUnlimited ? null : Number(perMinute), perDay: unlimited ? null : Number(perDay), batchSize } }),
       });
       if (!response.ok) {
         const result = await response.json();
@@ -75,10 +74,6 @@ export function GrokSettings({ settings, usage }: { settings: NonNullable<GrokSt
         <input className={control} type="number" min={0} step={1} required value={perDay}
           onChange={(event) => { setPerDay(event.target.value); save.reset(); }} disabled={save.isPending} />
       </label>}
-      <label className="grid gap-1 text-sm">Daily spending limit (USD)
-        <input className={control} type="number" min={0} max={1000} step="any" required value={budgetUsd}
-          onChange={(event) => { setBudgetUsd(event.target.value); save.reset(); }} disabled={save.isPending} />
-      </label>
       <label className="grid gap-1 text-sm">Sections per request
         <select className={control} value={batchSize} disabled={save.isPending}
           onChange={(event) => {

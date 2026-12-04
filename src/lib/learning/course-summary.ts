@@ -1,5 +1,6 @@
 import type { LearningFinding } from "@prisma/client";
 import { z } from "zod";
+import { evidenceStatus } from "./knowledge-evidence";
 
 type CourseSource = {
   id: string;
@@ -77,6 +78,7 @@ export function consolidateFindings(findings: LearningFinding[]) {
   }
   const groups = new Map<string, { category: string; provenance: string; statements: string[]; findingIds: string[] }>();
   for (const finding of evidence) {
+    if (evidenceStatus(finding) === "rejected") continue;
     const key = root(finding.id);
     const group = groups.get(key) ?? {
       category: knowledgeCategory(finding.category), provenance: finding.provenance, statements: [], findingIds: [],

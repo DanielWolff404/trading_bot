@@ -144,6 +144,7 @@ model LearningFinding {
   locator      String
   seconds      Int?
   verification Json?
+  educationalReview Json?
   relations    Json?
   selectedForStrategy Boolean @default(false)
   checkpointKey String? @unique @db.Char(64)
@@ -288,4 +289,13 @@ model ResearchDecision {
   createdAt  DateTime @default(now())
 
   @@index([createdAt])
+}
+
+model EducationalReviewEvent {
+  id         String   @id @db.Char(64)
+  subject    String   @db.VarChar(100)
+  detail     Json
+  reviewedAt DateTime @default(now())
+
+  @@index([subject, reviewedAt])
 }

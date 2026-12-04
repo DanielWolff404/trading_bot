@@ -16,7 +16,7 @@ const EnvSchema = z.object({
   XAI_MAX_REQUESTS_PER_MINUTE: z.coerce.number().int().min(0).default(3),
   XAI_MAX_REQUESTS_PER_DAY: z.preprocess((value) => value === undefined || value === "unlimited" ? null : value,
     z.coerce.number().int().min(0).nullable()),
-  XAI_DAILY_BUDGET_USD: z.coerce.number().min(0).max(1000).default(0.25),
+  XAI_DAILY_BUDGET_USD: z.coerce.number().min(0).max(1000).default(0.50),
 
   // Database
   DATABASE_URL: z.string().optional(),
