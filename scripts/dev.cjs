@@ -118,6 +118,8 @@ function launch() {
         "--hostname", "127.0.0.1", "--port", port,
         ...nextArgs,
       ]);
+      // Closed baseline serves the dashboard without resuming persisted jobs.
+      if (require("../src/research-baseline.json").closed) return;
       if (existsSync(resolve(root, ".local/market-audit/authorization.json")) &&
           !existsSync(resolve(root, ".local/market-audit/M100.json"))) {
         start("Market assessment", ["--require", require.resolve("ts-node/register/transpile-only"), "scripts/market-assess.ts", "--resume"]);

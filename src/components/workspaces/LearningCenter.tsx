@@ -1,3 +1,4 @@
+import baseline from "@/research-baseline.json";
 import {MarketAssessment} from "./MarketAssessment";
 import {AdaptiveLearning} from "./AdaptiveLearning";
 import {KnowledgeAssessment} from "./KnowledgeAssessment";
@@ -402,14 +403,15 @@ function Sources({ data }: { data: ProgressData }) {
         window.dispatchEvent(new PopStateEvent("popstate"));
       }}>Edit Limits</button>
     </div>
+    {baseline.closed && <p className={muted}>Research closed · Paid analysis and background workers are disabled.</p>}
     <GrokUsageDetails usage={data.grokUsage} />
     <p className={muted}>{remaining.toLocaleString()} transcript sections remaining across imported sources</p>
     <div className="flex flex-wrap gap-2">
-      <button className={button} disabled={command.isPending || !sources.some((source) => lessonState(source) === "ready")}
+      <button className={button} disabled={baseline.closed || command.isPending || !sources.some((source) => lessonState(source) === "ready")}
         onClick={() => command.mutate({ action: "learnAll" })}>Analyze All Available Lessons</button>
-      <button className={button} disabled={command.isPending}
+      <button className={button} disabled={baseline.closed || command.isPending}
         onClick={() => command.mutate({ action: "setLearningPaused", paused: !queue.paused })}>{queue.paused ? "Resume Queue" : "Pause Queue"}</button>
-      <button className={button} disabled={command.isPending || !sources.some((source) => lessonState(source) === "failed")}
+      <button className={button} disabled={baseline.closed || command.isPending || !sources.some((source) => lessonState(source) === "failed")}
         onClick={() => command.mutate({ action: "retryLearning" })}>Retry Failed Analysis</button>
     </div>
     {!queue.paused && !blocked && <p className={muted}>Queue pause reason · None</p>}

@@ -3,6 +3,7 @@ import { tjrDraft, saveTjr } from "@/lib/learning/tjr-store";
 import { answerCourseQuestion, educationInput } from "@/lib/learning/education";
 import { retrieveKnowledge } from "@/lib/learning/knowledge";
 import { topicSchema } from "@/lib/learning/knowledge-evidence";
+import baseline from "@/research-baseline.json";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { GrokApiError } from "@/lib/grok/client";
@@ -192,6 +193,13 @@ export async function POST(request: NextRequest) {
     const length = Number(request.headers.get("content-length"));
     if (!length || length > 16_384) throw new LearningError("Invalid request size.", 413);
     const input = payload.parse(await request.json().catch(() => null));
+    if (baseline.closed && (
+      (input.action === "activateStrategy" && input.active) ||
+      (input.action === "saveRisk" && !input.settings.killed) ||
+      (input.action === "setLearningPaused" && !input.paused) ||
+      ["learnAll", "retryLearning", "analyzePlaylist", "askCourse", "analysis",
+        "reviewBacktest", "scanWatchlist", "backtest"].includes(input.action)
+    )) return NextResponse.json({ message: "Research closed. This action is disabled." }, { status: 409 });
     switch (input.action) {
       case "askCourse": return NextResponse.json(await answerCourseQuestion(input));
       case "saveFindingSelection": return NextResponse.json(await saveFindingSelection(input.clear, input.add, input.remove));

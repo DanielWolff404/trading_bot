@@ -1,3 +1,4 @@
+import baseline from "@/research-baseline.json";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { dashboard } from "@/lib/learning/adaptive";
@@ -200,7 +201,7 @@ export function AdaptiveLearning() {
         ))}
       </details>
       <fieldset
-        disabled={active || isPending}
+        disabled={baseline.closed || active || isPending}
         className="flex flex-wrap items-end gap-3"
       >
         <label>
@@ -245,7 +246,7 @@ export function AdaptiveLearning() {
           <button
             key={label}
             className={button}
-            disabled={!enabled || isPending}
+            disabled={baseline.closed || !enabled || isPending}
             onClick={() => mutate(label.toLowerCase())}
           >
             {label}

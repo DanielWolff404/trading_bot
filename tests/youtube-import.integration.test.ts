@@ -36,6 +36,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
+import { activateStrategy } from "../src/lib/learning/analysis";
 import { GET, POST } from "../src/app/api/learning/route";
 import { db } from "../src/lib/learning/db";
 import { processYouTubeJob } from "../src/lib/learning/playlist-jobs";
@@ -259,7 +260,7 @@ if (args.includes("--dump-single-json")) {
     expect(mockBatches).toHaveLength(grokCalls);
   });
 
-  test("requires supported rules and manual activation, and preserves archived version snapshots", async () => {
+  test("requires supported rules, blocks activation during closure, and preserves archived version snapshots", async () => {
     await collection();
     const source = await db.learningSource.create({ data: {
       collectionId, title: "Strategy evidence fixture", kind: "notes", status: "studied", sections: [],
@@ -285,9 +286,11 @@ if (args.includes("--dump-single-json")) {
     const draft = await saved.json();
     expect(draft).toMatchObject({ activatedAt: null, archivedAt: null, ruleSnapshot: { strategy: { targetR: 2 } } });
     const activate = { action: "activateStrategy", id: draft.id, active: true };
-    expect((await command(activate)).status).toBe(200);
+    expect((await command(activate)).status).toBe(409);
+    expect((await db.learningStrategy.findUniqueOrThrow({ where: { id: draft.id } })).activatedAt).toBeNull();
     expect((await command({ action: "archiveStrategy", id: draft.id })).status).toBe(200);
-    expect((await command(activate)).status).toBe(422);
+    expect((await command(activate)).status).toBe(409);
+    await expect(activateStrategy(draft.id, true)).rejects.toMatchObject({ status: 422 });
     const next = await command({ ...save, previousVersionId: draft.id });
     expect(await next.json()).toMatchObject({ previousVersionId: draft.id, activatedAt: null });
     expect(await db.learningStrategy.findUniqueOrThrow({ where: { id: draft.id } })).toMatchObject({

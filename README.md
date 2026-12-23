@@ -1,317 +1,40 @@
-# GHØST Trading - AI-Powered Paper Trading Bot
+# GHØST Trading
 
-A premium, modern AI-powered paper trading application built with Next.js, TypeScript, and integrated with Interactive Brokers and xAI Grok.
+**Systematic strategy discovery · Completed · NO-GO · 23 December 2026**
 
-## 🎯 Features
+No statistically reliable trading advantage has been established. Phase 2B is closed. Of nine candidates, zero were accepted, two rejected and seven inconclusive. All strategies are inactive. Independent validation remains sealed. No successor research is scheduled.
 
-- **Real-time Market Data**: Connected to Interactive Brokers Trader Workstation
-- **AI-Powered Trading Signals**: Leverages xAI Grok for market analysis
-- **Risk Management**: Deterministic risk engine with position limits and loss limits
-- **Technical Indicators**: RSI, MACD, EMA, support/resistance levels
-- **Paper Trading**: Safe, non-live trading mode for strategy testing
-- **Dashboard**: Premium dark-mode trading dashboard
-- **Trade History**: Complete audit trail of all trades and decisions
-- **Backtesting**: Historical strategy testing capability
+GHØST is a local Next.js dashboard for reviewing historical research, educational evidence, portfolio diagnostics and paper trading safeguards. The closed baseline starts the dashboard alone. Provider workers and automatic research are offline. Existing screens and historical performance figures confer no trading authority.
 
-## 🛠 Tech Stack
+## Review the baseline locally
 
-- **Frontend**: Next.js 14, React 18, TypeScript, Tailwind CSS, shadcn/ui
-- **Backend**: Node.js, Next.js API routes
-- **Database**: MySQL with Prisma ORM
-- **Broker Integration**: Interactive Brokers (@stoqey/ib)
-- **AI**: xAI Grok API
-- **Charting**: Recharts
-- **State Management**: TanStack React Query
-- **Validation**: Zod
+Use the existing installation with Node.js, npm, local MySQL, the approved local environment and preserved research artifacts. The dependency versions are pinned by the lockfile. A source checkout alone lacks the private datasets, MySQL contents and frozen result files.
 
-## 📋 Prerequisites
+- Keep `TRADING_MODE=paper` and `ENABLE_ORDERS=false`. Verify the Emergency Kill Switch is enabled in Risk Management and no strategy is approved in Strategy Library.
+- Use `npm run dev` for development on loopback port 3001. For a production check, stop the development server before running `npm run build` and `PORT=3001 npm start`. Production defaults to 3000 without a port override.
+- Open [Quantitative Intelligence](http://127.0.0.1:3001/?page=quantitative-intelligence). Confirm the NO-GO decision, 112 paths, 360 comparisons and zero accepted. Scenario and comparator changes affect the historical view only.
+- Check `/api/health` for server liveness and `/api/status/database` for MySQL connectivity. Disconnected broker and AI indicators are expected in this baseline.
+- Keep secrets, market data, usage ledgers, provider responses, transcripts, screenshots and database backups outside Git. Never regenerate studies to repair missing files. Restore verified local copies.
 
-- Node.js 18+ (LTS recommended)
-- npm or yarn
-- MySQL 8.0+ (for database)
-- Interactive Brokers Trader Workstation (TWS) running locally on `127.0.0.1:7497`
-- xAI API key (from https://console.x.ai/)
+## Verification
 
-## 🚀 Installation
+Run from the repository root with no workers running. The Jest integration suite requires a separate, empty, migrated MySQL schema whose name starts with `ghost_youtube_test`. Set `YOUTUBE_TEST_DATABASE_URL` only for that disposable schema. Without it four integration tests are skipped. The context fixture test also needs the existing local development packet file.
 
-### 1. Clone and Install Dependencies
-
-```bash
-cd /Users/danielwolff/Desktop/tradebot
-npm install
-```
-
-### 2. Configure Environment Variables
-
-Copy `.env.example` to `.env` and fill in your values:
-
-```bash
-cp .env.example .env
-```
-
-**Critical configuration:**
-
-```env
-# Interactive Brokers
-IBKR_HOST=127.0.0.1
-IBKR_PORT=7497
-IBKR_CLIENT_ID=1
-IBKR_PAPER_ACCOUNT_ID=your_paper_account_id
-TRADING_MODE=paper
-ENABLE_ORDERS=false
-
-# xAI Grok
-XAI_API_KEY=your_grok_api_key
-XAI_MODEL=grok-beta
-
-# Database
-DATABASE_URL=mysql://user:password@localhost:3306/tradebot
-
-# Trading
-STARTING_CAPITAL=10000
-BASE_CURRENCY=DKK
-MAX_RISK_PERCENT=0.5
-MAX_DAILY_LOSS_PERCENT=1
-```
-
-### 3. Set Up Database
-
-```bash
-npx prisma migrate deploy
-npx prisma generate
-```
-
-### 4. Start Development Server
-
-```bash
-npm run dev
-```
-
-This starts both Next.js and the read-only IBKR worker. Open `http://127.0.0.1:3001`. Press Ctrl+C to shut down both processes.
-
-Both processes load environment settings from the project directory using Next.js development precedence. Restart them after editing `.env`. To inspect the migration history without applying changes, run `npx prisma migrate status` with `DATABASE_URL` configured.
-
-## 🔗 Interactive Brokers Setup
-
-### Starting TWS (Trader Workstation)
-
-1. Download and install [Interactive Brokers TWS](https://www.interactivebrokers.com/en/trading/tws.php)
-2. Start TWS
-3. Navigate to: **Edit** → **Preferences** → **API** → **Settings**
-4. Enable API and set:
-   - **Socket Port**: `7497` (paper trading)
-   - **Enable ActiveX and Socket Clients**: ✓
-   - **Read-Only API** ✓
-
-5. Restart TWS
-
-### Paper Account Verification
-
-Sign in to TWS in Paper Trading mode and set `IBKR_PAPER_ACCOUNT_ID` in `.env` to the paper account ID shown in TWS. The worker uses it to select the account for read-only position and balance updates.
-
-## 📊 Dashboard Pages
-
-- **Overview**: Portfolio summary, PnL, connection status
-- **Market**: Watchlist, price data, technical indicators
-- **AI Analysis**: Grok signals, reasoning, confidence scores
-- **Trading Bot**: Bot control, configuration, activity logs
-- **Portfolio**: Open positions, unrealized PnL
-- **Trade History**: All executed trades with reasoning
-- **Backtesting**: Historical strategy testing
-- **Settings**: Configuration management
-
-## ⚙️ Configuration
-
-### Risk Management Settings
-
-Located in Settings > Risk Management:
-
-- **Max Risk Per Trade**: 0.5% of account (default)
-- **Daily Loss Limit**: 1% of account (default)
-- **Max Open Positions**: 3 (configurable)
-- **Max Position Size**: Calculated based on risk
-- **Stop-Loss & Take-Profit**: Automatically calculated
-
-### Trading Intervals
-
-- **Analysis Interval**: How often to run Grok analysis (default: 60 seconds)
-- **Market Hours**: Configurable trading window
-- **Watchlist**: Add/remove symbols to monitor
-
-## 🤖 AI Analysis
-
-Grok analyzes:
-
-- Stock price movements
-- Trading volume
-- Technical indicators (RSI, MACD, EMA)
-- Support and resistance levels
-- Market volatility
-- Risk assessment
-
-Confidence scores are **not calibrated probabilities**. Always validate signals with your own analysis.
-
-## 🛡️ Security & Safety
-
-- **No Live Trading**: Paper mode only until explicitly verified
-- **Account Whitelist**: Paper account must be explicitly approved
-- **No Credentials in Browser**: All API calls server-side
-- **Environment Validation**: Strict validation of trading mode and account
-- **Kill Switch**: Emergency stop button on dashboard
-- **Connection Stability**: Orders rejected if broker connection is unstable
-- **Deterministic Risk**: Independent risk engine cannot be overridden
-
-## 📝 Logging
-
-Logs are output in real-time during development with `pino-pretty`. In production, logs are JSON-formatted for structured logging.
-
-```bash
-LOG_LEVEL=debug npm run dev  # Verbose logging
-```
-
-## 🧪 Testing
-
-```bash
-# Run all tests
-npm test
-
-# Watch mode
-npm test:watch
-
-# Coverage
-npm test -- --coverage
-```
-
-**Important**: Tests verify:
-- Risk limits are enforced
-- Duplicate orders are prevented
-- Paper account connections are verified
-- Mock data is never presented as real data
-
-## 🏃 Development
-
-### TypeScript Checks
-
-```bash
+```sh
+npm test -- --runInBand
 npm run type-check
-```
-
-### Linting
-
-```bash
 npm run lint
-```
-
-### Building for Production
-
-```bash
 npm run build
-npm start
+shasum -a 256 -c .local/discovery/freeze.sha256
+shasum -a 256 -c .local/discovery/checksums.sha256
+shasum -a 256 -c .local/phase2b/checksums.sha256
 ```
 
-## 📚 Project Structure
+## Decision record
 
-```
-tradebot/
-├── src/
-│   ├── app/                 # Next.js app directory
-│   │   ├── api/            # API routes
-│   │   ├── market/         # Market page
-│   │   ├── portfolio/      # Portfolio page
-│   │   ├── trading-bot/    # Bot control page
-│   │   ├── ai-analysis/    # Analysis page
-│   │   ├── trade-history/  # History page
-│   │   ├── backtesting/    # Backtesting page
-│   │   └── settings/       # Settings page
-│   ├── components/          # React components
-│   ├── hooks/              # React hooks
-│   ├── lib/
-│   │   ├── ibkr/           # Interactive Brokers integration
-│   │   ├── grok/           # xAI Grok integration
-│   │   ├── trading/        # Trading engine
-│   │   ├── indicators/     # Technical indicators
-│   │   ├── risk/           # Risk management
-│   │   └── database/       # Database utilities
-│   ├── workers/            # Node.js worker processes
-│   ├── types/              # TypeScript type definitions
-│   └── config/             # Configuration management
-├── prisma/                  # Database schema
-├── tests/                   # Unit and integration tests
-├── package.json
-├── tsconfig.json
-├── tailwind.config.ts
-├── postcss.config.js
-├── jest.config.js
-├── .eslintrc.json
-├── .env                     # Environment variables (secrets)
-├── .env.example             # Template for .env
-└── README.md
-```
+- [Current architecture, operating controls and limitations](docs/research-baseline.md)
+- [Roadmap](ROADMAP.md)
+- [Preregistration](docs/benchmark-preregistration.md) and [Phase 2 freeze](docs/discovery-freeze.md)
+- [Original results](docs/discovery-results.md), [diagnostics](docs/discovery-phase2b.md) and [independent review](docs/discovery-phase2b-final.md)
 
-## 🚨 Important Safety Notes
-
-1. **Paper Trading Only**: This application is designed for paper trading. Live trading requires additional verification and explicit user approval.
-
-2. **Account Verification**: The paper account ID must be verified before any orders can be placed.
-
-3. **AI Confidence**: Grok confidence scores are uncalibrated. Never treat them as probabilities.
-
-4. **Testing Required**: Thoroughly test strategies in backtest mode before enabling paper orders.
-
-5. **Market Hours**: Only trade during configured market hours.
-
-6. **Connection Stability**: Orders are automatically rejected if the broker connection is unstable.
-
-7. **Environment Validation**: The application strictly validates that you're in paper mode.
-
-## 📞 Support
-
-For issues with:
-
-- **Interactive Brokers**: Check [IBKR API Docs](https://interactivebrokers.com/api/doc.html)
-- **xAI Grok**: Check [xAI Console](https://console.x.ai/)
-- **Prisma**: Check [Prisma Docs](https://www.prisma.io/docs/)
-- **Next.js**: Check [Next.js Docs](https://nextjs.org/docs)
-
-## 📄 License
-
-MIT
-
-## ⚠️ Disclaimer
-
-This software is provided as-is for educational and research purposes. Trading involves risk. The authors are not responsible for any financial losses. Always test thoroughly and trade responsibly.
-
----
-
-**GHØST Trading** - Where data meets intelligence
-
-## YouTube playlist transcript importer
-
-Enable YouTube Data API v3 for your Google Cloud project and set the following values in the server's environment or local `.env` file. Keep the keys out of browser configuration.
-
-```dotenv
-YOUTUBE_API_KEY=
-XAI_API_KEY=
-DATABASE_URL=
-YT_DLP_PATH=yt-dlp
-ENABLE_ORDERS=false
-```
-
-Install a current [official yt-dlp build](https://github.com/yt-dlp/yt-dlp#installation) with bundled YouTube support or install `yt-dlp[default]` in a Python virtual environment. Set `YT_DLP_PATH` to the executable if it is outside the worker's PATH. The worker enables its Node.js runtime for yt-dlp's bundled YouTube support. Use a version of Node supported by the installed yt-dlp release.
-
-```bash
-npx prisma migrate deploy
-npx prisma generate
-npm run worker:youtube
-```
-
-Run the worker alongside `npm run dev` or the production Next.js server. Both processes must point to the same MySQL database. The importer resumes queued work after a restart and retries temporary failures with backoff. The Learning Center shows metadata progress, caption progress, and terminal errors.
-
-1. Open **Learning Center**, confirm permission, paste the playlist URL, and select **Import Playlist**. Choose **YouTube video** for a single video.
-2. Select **Extract All Transcripts** after metadata completes. Expand the preview or export available transcripts as TXT or JSON. JSON retains cue timestamps and playlist positions.
-3. Select **Analyze Playlist with Grok**, or select **Analyze Lesson** for one transcript. Playlist analysis processes all available lessons and keeps findings tied to their own sources. The existing Grok usage limits apply.
-4. Save extracted rules with **Save Draft Strategy**. In **Strategy Builder**, manually review, approve, and map rules, then save an approved strategy to backtest it. Drafts are excluded from executable research and order placement remains disabled. The learning feature does not place paper or live orders.
-
-yt-dlp retrieves exposed subtitle tracks only. Restricted videos and videos with no accessible caption track may be marked **Transcript unavailable**. When you have permission to supply your own transcript, attach it to the lesson as TXT, VTT, or SRT. Reimport a legacy playlist URL to add importer controls while keeping existing lessons and findings.
-
-Run `npm test -- --runInBand` for unit tests. To include the MySQL integration test, set `YOUTUBE_TEST_DATABASE_URL` to a disposable empty schema with a name beginning with `ghost_youtube_test`, apply migrations to that schema, and run the same command. The integration test uses stubbed YouTube responses and a local caption executable fixture.
+Earlier implementation guides describe historical configurations. Follow this baseline for current operations.

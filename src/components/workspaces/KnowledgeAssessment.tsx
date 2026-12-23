@@ -1,3 +1,4 @@
+import baseline from "@/research-baseline.json";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { history } from "@/lib/learning/exam";
@@ -59,6 +60,7 @@ export function KnowledgeAssessment() {
   });
   useEffect(() => {
     if (
+      baseline.closed ||
       !current ||
       isPending ||
       error ||
@@ -138,7 +140,7 @@ export function KnowledgeAssessment() {
         {!current || current.status === "Complete" ? (
           <button
             className={button}
-            disabled={isPending}
+            disabled={baseline.closed || isPending}
             onClick={() => send("start")}
           >
             Start new exam
@@ -146,7 +148,7 @@ export function KnowledgeAssessment() {
         ) : (
           <button
             className={button}
-            disabled={isPending}
+            disabled={baseline.closed || isPending}
             onClick={() => send("resume")}
           >
             Resume assessment
@@ -158,7 +160,7 @@ export function KnowledgeAssessment() {
           failed.length > 0 && (
             <button
               className={button}
-              disabled={isPending}
+              disabled={baseline.closed || isPending}
               onClick={() => send("retest")}
             >
               Retest failed topics · up to $

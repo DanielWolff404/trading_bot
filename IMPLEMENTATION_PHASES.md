@@ -1,3 +1,5 @@
+> Historical implementation plan. Superseded by ROADMAP.md. Phase 2B closed with NO-GO. Maintenance only.
+
 # GHØST Trading - Implementation Phases
 
 ## Phase 1: ✅ Initialize Next.js and Dependencies (COMPLETED)

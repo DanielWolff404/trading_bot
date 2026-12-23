@@ -1,4 +1,5 @@
 "use client";
+import baseline from "@/research-baseline.json";
 import Discovery from "./Discovery";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -88,6 +89,22 @@ function Reliability({ row, labels }: { row: Row; labels: string[] }) {
   );
 }
 export default function Quantitative() {
+  return (
+    <div className="grid gap-4 min-w-0">
+      {baseline.closed && (
+        <aside aria-label="Research decision" className={panel + " border-amber-700"}>
+          <h2 className="font-semibold text-amber-300">Systematic strategy discovery · {baseline.status}</h2>
+          <p className="mt-1 text-sm">{baseline.conclusion}</p>
+          <p className="mt-1 text-xs text-slate-400">Phase 2B closed · All strategies inactive · Independent validation sealed</p>
+        </aside>
+      )}
+      <Discovery />
+      <LocalStudy />
+    </div>
+  );
+}
+
+function LocalStudy() {
   const [task, setTask] = useState("regime");
   const [model, setModel] = useState("Logistic regression");
   const [group, setGroup] = useState("Full");
@@ -126,7 +143,6 @@ export default function Quantitative() {
   const peak = Math.max(1e-10, ...importance.map((f) => Math.abs(f.gain)));
   return (
     <div className="grid gap-4 min-w-0">
-      <Discovery />
       <BenchmarkSection data={q.data.benchmark} />
       <section className={panel + " grid gap-3"}>
         <div className="flex items-center justify-between flex-wrap gap-3">

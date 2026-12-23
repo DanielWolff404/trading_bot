@@ -1,3 +1,4 @@
+import baseline from "@/research-baseline.json";
 import { TradingReadiness } from "./TradingReadiness";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -285,11 +286,11 @@ export function RiskManagement() {
     {config.data && <form key={JSON.stringify(config.data.risk)} className={`${panel} grid gap-3`} onSubmit={(event) => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
-      risk.mutate({ killed: form.has("killed"), riskPerTrade: Number(form.get("riskPerTrade")) / 100,
+      risk.mutate({ killed: baseline.closed || form.has("killed"), riskPerTrade: Number(form.get("riskPerTrade")) / 100,
         dailyLoss: Number(form.get("dailyLoss")) / 100, drawdown: Number(form.get("drawdown")) / 100, maxOpen: Number(form.get("maxOpen")) });
     }}>
       <h2 className="font-semibold">Risk limits</h2>
-      <label><input name="killed" type="checkbox" defaultChecked={config.data.risk.killed} /> Emergency kill switch</label>
+      <label><input name="killed" type="checkbox" disabled={baseline.closed} defaultChecked={config.data.risk.killed} /> Emergency kill switch</label>
       {([["riskPerTrade", "Risk per trade (%)", 5], ["dailyLoss", "Daily loss (%)", 20], ["drawdown", "Drawdown (%)", 50]] as const)
         .map(([key, label, max]) => <Field label={label} key={key}><input className={control} type="number" name={key}
           defaultValue={config.data.risk[key] * 100} min="0.01" max={max} step="any" required /></Field>)}

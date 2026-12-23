@@ -1,3 +1,4 @@
+import baseline from "@/research-baseline.json";
 import { TjrReview } from "./TjrReview";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -191,7 +192,7 @@ export function StrategyLibrary({ strategies, findings, runs }: Pick<Dashboard, 
             </ul>
             {!current && <p className={muted}>The saved rule revisions require an updated draft before they can be used.</p>}
             {!strategy.archivedAt && <div className="flex flex-wrap gap-2">
-              {!strategy.draftSourceId && <button className={button} disabled={lifecycle.isPending || (!current && !strategy.activatedAt)}
+              {!strategy.draftSourceId && <button className={button} disabled={(baseline.closed && !strategy.activatedAt) || lifecycle.isPending || (!current && !strategy.activatedAt)}
                 onClick={() => lifecycle.mutate({ action: "activateStrategy", id: strategy.id, active: !strategy.activatedAt })}>
                 {strategy.activatedAt ? "Return to draft" : "Approve for observation"}
               </button>}

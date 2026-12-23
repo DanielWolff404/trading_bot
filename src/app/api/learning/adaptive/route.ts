@@ -1,3 +1,4 @@
+import baseline from "@/research-baseline.json";
 import { NextRequest, NextResponse } from "next/server";
 
 import { dashboard, command, control } from "@/lib/learning/adaptive";
@@ -21,6 +22,7 @@ export function GET(req: NextRequest) {
   });
 }
 export async function POST(req: NextRequest) {
+  if (baseline.closed) return NextResponse.json({ message: "Research closed. Assessment jobs are disabled." }, { status: 409 });
   if (!allowed(req)) return new NextResponse(null, { status: 403 });
   const input = command.safeParse(await req.json().catch(() => null));
   if (!input.success || input.data.action === "tick")

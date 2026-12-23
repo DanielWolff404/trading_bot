@@ -1,3 +1,4 @@
+import baseline from "@/research-baseline.json";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { configManager } from "@/config";
@@ -23,6 +24,7 @@ export function GET(req: NextRequest) {
   );
 }
 export async function POST(req: NextRequest) {
+  if (baseline.closed) return NextResponse.json({ message: "Research closed. Assessment jobs are disabled." }, { status: 409 });
   if (!allowed(req)) return new NextResponse(null, { status: 403 });
   const body = z
     .object({

@@ -3,6 +3,7 @@
  * Server-side integration for trading signal analysis
  */
 
+import baseline from "../../research-baseline.json";
 import axios, { type AxiosInstance } from "axios";
 import { z } from "zod";
 import { logger } from "../logger";
@@ -113,6 +114,7 @@ class GrokClient {
   }
 
   private async probeConnection(): Promise<ConnectionStatus> {
+    if (baseline.closed) return { connected: false, message: "Research closed. Grok is offline." };
     if (!this.hasApiKey()) return { connected: false, message: "Set XAI_API_KEY in .env." };
 
     try {
@@ -162,6 +164,7 @@ class GrokClient {
 
   async structured<T extends z.ZodType, Result = z.output<T>>(name: string, schema: T, prompt: string, instructions?: string, outputTokens = maxOutputTokens, decode?: (value: unknown) => Result, onAttempt?: () => void,
     onReceipt?: (id: string, usage: z.output<typeof UsageSchema> | undefined) => void): Promise<Result> {
+    if (baseline.closed) throw new GrokApiError("Research closed. Paid AI requests are disabled.", 409);
     if (!this.hasApiKey() || !this.model) throw new GrokApiError("Configure Grok in .env.", 503);
     if (Date.now() < this.retryAt) throw new GrokApiError("xAI rate limit cooldown.", 429, this.retryAt);
 

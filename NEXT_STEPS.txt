@@ -1,3 +1,5 @@
+Historical implementation plan. Superseded by ROADMAP.md. Phase 2B closed with NO-GO. Maintenance only.
+
 ╔════════════════════════════════════════════════════════════════╗
 ║                                                                ║
 ║              GHØST TRADING - PHASE 1 COMPLETE! 🎉             ║
@@ -35,7 +37,7 @@
    • IBKR_PAPER_ACCOUNT_ID=your_account_id
      ↳ Get from TWS: Account > Summary > Account ID
    
-   • DATABASE_URL=mysql://user:pass@localhost/tradebot
+   • DATABASE_URL=<private local MySQL connection string>
      ↳ Set up MySQL database first
    
    • XAI_API_KEY=your_grok_api_key
