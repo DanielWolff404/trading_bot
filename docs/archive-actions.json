@@ -1,0 +1,40 @@
+{
+  "complete": false,
+  "policy": "Continuity checks only. No cash flows or additional split adjustments applied.",
+  "splits": [
+    ["AAPL", "2020-08-31", 4, "https://investor.apple.com/dividend-history/"],
+    [
+      "NVDA",
+      "2021-07-20",
+      4,
+      "https://investor.nvidia.com/investor-resources/faqs/"
+    ],
+    [
+      "NVDA",
+      "2024-06-10",
+      10,
+      "https://investor.nvidia.com/investor-resources/faqs/"
+    ],
+    [
+      "TSLA",
+      "2020-08-31",
+      5,
+      "https://ir.tesla.com/press-release/tesla-announces-five-one-stock-split"
+    ],
+    [
+      "TSLA",
+      "2022-08-25",
+      3,
+      "https://ir.tesla.com/press-release/tesla-announces-three-one-stock-split"
+    ]
+  ],
+  "sampleCashDistribution": {
+    "symbol": "AAPL",
+    "declared": "2026-04-30",
+    "record": "2026-05-11",
+    "payable": "2026-05-14",
+    "usd": 0.27,
+    "exDate": null,
+    "source": "https://investor.apple.com/dividend-history/default.aspx"
+  }
+}

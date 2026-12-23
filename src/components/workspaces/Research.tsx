@@ -1,3 +1,4 @@
+import { TradingReadiness } from "./TradingReadiness";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Line, LineChart, ResponsiveContainer, Tooltip, YAxis } from "recharts";
@@ -109,6 +110,29 @@ export function Research({ page, stock, findings, strategies }: {
       } });
   }
   return <>
+    {!analysis && <section className={panel}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-semibold">GHØST Strategy v2 · 216 comparisons · 2af91e1d</h2>
+        <div className="flex flex-wrap gap-4 text-sm text-cyan-300">
+          <a href="/api/ghost-report?review=2af91e1d" target="_blank" rel="noopener noreferrer">Full comparison ↗</a>
+          <a href="/api/ghost-report?review=2af91e1d&format=csv" download="ghost-v2-ranked.csv">Rankings CSV</a>
+          <a href="/api/ghost-report?review=2af91e1d&format=trades" download="ghost-v2-trades.csv">Trades CSV</a>
+          <a href="/api/ghost-report?review=2af91e1d&format=json" download="ghost-v2.json">Results JSON</a>
+        </div>
+      </div>
+      <iframe title="GHØST Strategy v2 comparisons" src="/api/ghost-report?review=2af91e1d" className="h-[680px] w-full rounded-xl border-0" />
+    </section>}
+    {!analysis && <section className={panel}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-semibold">Saved offline backtest · SPY · 79f2ab33</h2>
+        <div className="flex gap-4 text-sm text-cyan-300">
+          <a href="/api/ghost-report" target="_blank" rel="noopener noreferrer">Full report ↗</a>
+          <a href="/api/ghost-report?format=json" download="ghost-79f2ab33.json">Download JSON</a>
+        </div>
+      </div>
+      <iframe title="GHØST Strategy v1 historical results" src="/api/ghost-report" className="h-[540px] w-full rounded-xl border-0" />
+    </section>}
+    {!analysis && <TradingReadiness />}
     <form onSubmit={submit} className={`${panel} grid gap-4`}>
       <h2 className="font-semibold">{stock ? `${stock.symbol} · ${stock.exchange}` : "Select an IBKR stock"}</h2>
       {strategies.length > 0 && <Field label="Strategy"><select className={control} value={strategyId}

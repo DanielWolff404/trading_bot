@@ -1,3 +1,4 @@
+import { HistoryError } from "../lib/ibkr/history-error";
 import { createServer, type Server } from "node:http";
 import { marketSocket } from "../lib/ibkr/market-ipc";
 import { marketRequest } from "../lib/ibkr/market-types";
@@ -57,7 +58,12 @@ export class IBKRWorkerProcess {
         response.end(JSON.stringify(await connection.marketRequest(parsed.data)));
       } catch (error) {
         response.statusCode = 503;
-        response.end(JSON.stringify({ message: error instanceof Error ? error.message : "IBKR request failed." }));
+        response.end(JSON.stringify({
+          message: error instanceof Error ? error.message : "IBKR request failed.",
+          history: error instanceof HistoryError
+            ? { code: error.code, requestId: error.requestId, detail: error.detail }
+            : undefined,
+        }));
       }
     });
     // Node unlinks its Unix socket during a clean shutdown.

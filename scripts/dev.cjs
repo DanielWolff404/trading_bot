@@ -1,5 +1,5 @@
 const { spawn } = require("node:child_process");
-const { mkdtempSync, rmSync } = require("node:fs");
+const { mkdtempSync, rmSync, existsSync } = require("node:fs");
 const { createServer } = require("node:net");
 const { tmpdir } = require("node:os");
 const { join, resolve } = require("node:path");
@@ -77,7 +77,9 @@ function launch() {
     child.once("close", (code, signal) => {
       children.delete(child);
       if (!stopping) {
+        if (name === "Historical archive" && code === 0) return;
         console.error(`${name} exited (${signal ?? code}).`);
+        if (name === "Market assessment" || name === "Context assessment") return;
         if (!restart) {
           shutdown(code || 1);
         } else {
@@ -116,7 +118,20 @@ function launch() {
         "--hostname", "127.0.0.1", "--port", port,
         ...nextArgs,
       ]);
+      if (existsSync(resolve(root, ".local/market-audit/authorization.json")) &&
+          !existsSync(resolve(root, ".local/market-audit/M100.json"))) {
+        start("Market assessment", ["--require", require.resolve("ts-node/register/transpile-only"), "scripts/market-assess.ts", "--resume"]);
+      }
+      if (existsSync(resolve(root, ".local/context-run/authorization.json")) &&
+          !existsSync(resolve(root, ".local/context-run/result.json"))) {
+        start("Context assessment", ["--require", require.resolve("ts-node/register/transpile-only"), "scripts/context-worker.ts", "--resume"]);
+      }
+      start("Adaptive worker", ["--require", require.resolve("ts-node/register/transpile-only"), "src/workers/adaptive-worker.ts"], true);
       start("YouTube worker", ["--require", require.resolve("ts-node/register/transpile-only"), "src/workers/youtube-worker.ts"], true);
+      start("Shadow simulator", ["--require", require.resolve("ts-node/register/transpile-only"), "src/workers/shadow.ts"], true);
+      if (existsSync(resolve(root, ".local/history-center/enabled"))) {
+        start("Historical archive", ["--require", require.resolve("ts-node/register/transpile-only"), "src/workers/archive.ts"], true);
+      }
       start("IBKR worker", ["--require", require.resolve("ts-node/register"), "src/workers/ibkr-worker.ts"], true);
     });
   });

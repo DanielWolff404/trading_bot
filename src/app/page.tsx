@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ShadowTrading } from "@/components/ShadowTrading";
 import { Activity } from "lucide-react";
 import { DashboardNavigation, readDashboardPage, type DashboardPage } from "@/components/DashboardNavigation";
 import { useIBKRStatus } from "@/hooks/useIBKRStatus";
@@ -160,6 +161,7 @@ export default function Dashboard() {
             <StockPicker key={page} stock={stock} watchlist={watchlist} ready={ready} onSelect={setStock} onToggle={toggleStock}
               showSaved limit={watchlistLimit} />}
           {learningPage && <LearningWorkspace key={learningPage} page={learningPage} stock={stock} watchlist={watchlist} />}
+          {page === "Shadow Trading" && <ShadowTrading />}
           {page === "Trading Bot" && <TradingBot stock={stock} ready={ready} />}
           {page === "Trade History" && <TradeHistory ready={ready} />}
           {page === "Settings" && <>

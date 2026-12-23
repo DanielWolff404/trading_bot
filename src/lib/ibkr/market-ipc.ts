@@ -1,3 +1,4 @@
+import { HistoryError } from "./history-error";
 import { request } from "node:http";
 import { join } from "node:path";
 import { workerStatusDirectory } from "./connection";
@@ -24,7 +25,12 @@ export function fromMarketWorker<T extends MarketRequest>(input: T): Promise<Mar
       response.on("end", () => {
         try {
           const result = JSON.parse(raw);
-          if (response.statusCode !== 200) reject(new Error(result.message));
+          if (response.statusCode !== 200) {
+            const h = result.history;
+            reject(h && Number.isInteger(h.code) && Number.isInteger(h.requestId) && typeof h.detail === "string"
+              ? new HistoryError(h.code, h.requestId, h.detail)
+              : new Error(result.message));
+          }
           else resolve(result);
         } catch (error) {
           reject(error);

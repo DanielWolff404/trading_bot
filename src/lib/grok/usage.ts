@@ -217,6 +217,7 @@ export function reserveRequest(model: string, limits: UsageLimits, outputTokens 
   return updateEntries((entries) => {
     const now = Date.now();
     const usage = summarize(entries, now, limits);
+    if (assessment) usage.limits.budgetUsd = Math.min(usage.limits.budgetUsd, defaultDailyBudgetUsd);
     const reservedUsd = estimateUsd(model, inputTokens, outputTokens);
     const priorityUntil = assessmentPriorityUntil();
     if (!assessment && priorityUntil > now) {

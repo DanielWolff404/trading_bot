@@ -105,3 +105,22 @@ test("fills a pinned take-profit target and gives the stop precedence on an ambi
   bars[5] = candle(5, 100, 107, 108, 94);
   expect(run().development.tradeResults[0]).toMatchObject({ exitTime: bars[5].time, exitReason: "Stop loss" });
 });
+
+test("signal replay needs the exact confirmed close, matching side, verified citations and risk clearance", async () => {
+  const { replaySignals, closeTime } = await import("../src/lib/learning/engine");
+  const { defaultRisk } = await import("../src/lib/research/risk");
+  const bars = Array.from({length: 80}, (_, i) => candle(i, 100));
+  bars[60] = candle(60, 100, 103);
+  const at = closeTime(bars[60], "1m");
+  const replay = (time = at, citation = "verified", action: "BUY" | "SELL" | "HOLD" = "BUY", killed = false) =>
+    replaySignals(rules, plan(rules)!, {"1m":bars}, costs, start+80*60000,
+      {initialEquity:10000, settings:{...defaultRisk,killed}},
+      [{at:time,action,reason:"test fixture",citations:[citation]}],new Set(["verified"]));
+  expect(replay()?.results.tradeResults[0].entryTime).toBe(bars[61].time);
+  expect(replay(at-1)?.decisions[0].rejected).toBe(true);
+  expect(replay(at-60000)?.results.trades).toBe(0);
+  expect(replay(at,"draft")?.results.trades).toBe(0);
+  expect(replay(at,"verified","SELL")?.results.trades).toBe(0);
+  expect(replay(at,"verified","HOLD")?.results.trades).toBe(0);
+  expect(replay(at,"verified","BUY",true)).toBeNull();
+});

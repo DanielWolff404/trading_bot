@@ -1,3 +1,5 @@
+import { reviewTjr } from "@/lib/learning/tjr";
+import { tjrDraft, saveTjr } from "@/lib/learning/tjr-store";
 import { answerCourseQuestion, educationInput } from "@/lib/learning/education";
 import { retrieveKnowledge } from "@/lib/learning/knowledge";
 import { topicSchema } from "@/lib/learning/knowledge-evidence";
@@ -45,6 +47,7 @@ const payload = z.discriminatedUnion("action", [
   z.object({ action: z.literal("setLearningPaused"), paused: z.boolean() }),
   z.object({ action: z.literal("verifyYouTube") }),
   z.object({ action: z.literal("auditSavedFinding"), id }),
+  reviewTjr,
   z.object({ action: z.literal("review"), rule: reviewSchema }),
   z.object({ action: z.literal("analysis"), stock: stockSchema, ruleIds, shareData: z.boolean(), strategyId: id.optional() }),
   z.object({ action: z.literal("saveStrategy"), name: z.string().trim().min(1).max(100), ruleIds, previousVersionId: id.optional(), targetR: z.number().positive().max(20).optional() }),
@@ -81,6 +84,10 @@ export async function GET(request: NextRequest) {
   if (!allowed(request)) return NextResponse.json({ message: "Use the local dashboard." }, { status: 403 });
   try {
     const params = request.nextUrl.searchParams;
+    if (params.has("tjrDraft")) {
+      const { rules, version, saved } = await tjrDraft();
+      return NextResponse.json({ rules, version, available: Boolean(saved && !saved.archivedAt) });
+    }
     if (params.has("backtestRun")) {
       const run = await db.learningBacktest.findFirst({ where: { id: id.parse(params.get("backtestRun")), collectionId } });
       if (!run) throw new LearningError("Backtest unavailable.", 404);
@@ -207,6 +214,7 @@ export async function POST(request: NextRequest) {
         break;
       case "saveStrategy": return NextResponse.json(await saveStrategy(input.name, input.ruleIds, input.previousVersionId, input.targetR));
       case "auditSavedFinding": await auditSavedFinding(input.id); break;
+      case "reviewTjr": await saveTjr(input); break;
       case "review": await review(input.rule); break;
       case "analysis": return NextResponse.json(await analyze(input.stock, input.ruleIds, input.shareData, input.strategyId));
       case "backtest": return NextResponse.json(await runBacktest(input.stock, input.ruleIds, input.costs, input.strategyId, input.start, input.end, input.initialEquity, input.tuneStop, input.executionTimeframe));

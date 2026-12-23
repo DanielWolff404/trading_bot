@@ -9,8 +9,8 @@ import {
 const groups = [
   ["Workspace", [["Overview", LayoutDashboard], ["Markets", CandlestickChart], ["Watchlist", Star], ["Portfolio", Wallet]]],
   ["Learning & Knowledge", [["Learning Center", GraduationCap], ["Knowledge Base", BookOpen]]],
-  ["Strategy & Research", [["Strategy Builder", ListChecks], ["Strategy Library", LibraryBig], ["Backtesting", LineChart], ["Market Scanner", Crosshair], ["AI Analysis", Sparkles]]],
-  ["Trading", [["Trading Bot", Bot], ["Risk Management", ShieldCheck], ["Trading Journal", BookOpen], ["Trade History", Clock3]]],
+  ["Strategy & Research", [["Historical Data Center", LibraryBig], ["Quantitative Intelligence", LineChart], ["Strategy Builder", ListChecks], ["Strategy Library", LibraryBig], ["Backtesting", LineChart], ["Market Scanner", Crosshair], ["AI Analysis", Sparkles]]],
+  ["Trading", [["Shadow Trading", LineChart], ["Trading Bot", Bot], ["Risk Management", ShieldCheck], ["Trading Journal", BookOpen], ["Trade History", Clock3]]],
   ["System", [["Settings", Settings]]],
 ] as const;
 export type DashboardPage = (typeof groups)[number][1][number][0];

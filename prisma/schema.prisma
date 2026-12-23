@@ -299,3 +299,61 @@ model EducationalReviewEvent {
 
   @@index([subject, reviewedAt])
 }
+
+// Research-only native IBKR RTH data. Never joined to HistoricalCandle or validation.
+model DevBar {
+  symbol String @db.VarChar(8)
+  frame String @db.VarChar(3)
+  stamp DateTime
+  session String @db.Char(10)
+  open Float
+  high Float
+  low Float
+  close Float
+  volume Float?
+  batch String @db.VarChar(40)
+
+  @@id([symbol,frame,stamp])
+  @@index([batch])
+  @@index([symbol,session,frame])
+}
+
+model DevSession {
+  symbol String @db.VarChar(8)
+  session String @db.Char(10)
+  opens DateTime
+  closes DateTime
+  zone String @db.VarChar(32)
+  batch String @db.VarChar(40)
+
+  @@id([symbol,session])
+  @@index([batch])
+}
+
+model DevBatch {
+  id String @id @db.VarChar(40)
+  symbol String @db.VarChar(8)
+  contract Int
+  frame String @db.VarChar(3)
+  through String @db.Char(10)
+  state String @db.VarChar(20)
+  attempts Int @default(0)
+  firstDay String? @db.Char(10)
+  lastDay String? @db.Char(10)
+  rows Int @default(0)
+  digest String? @db.Char(64)
+  issue String? @db.VarChar(64)
+  retryAt DateTime?
+  updated DateTime @updatedAt
+
+  @@unique([symbol,frame,through])
+}
+
+model DevFx {
+  session String @id @db.Char(10)
+  dkkPerEuro Float
+  usdPerEuro Float
+  dkkPerUsd Float
+  source String @db.VarChar(40)
+  collected DateTime @default(now())
+}

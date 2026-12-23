@@ -7,6 +7,8 @@ import type { Stock } from "@/lib/ibkr/market-types";
 import { panel } from "./MarketWorkspace";
 import { request, button, muted, type Dashboard, type ProgressData } from "./workspaces/shared";
 
+const HistoricalDataCenter = dynamic(() => import("./workspaces/HistoricalDataCenter"));
+const Quantitative = dynamic(() => import("./workspaces/Quantitative"));
 const LearningCenter = dynamic(() => import("./workspaces/LearningCenter").then((module) => module.LearningCenter));
 const KnowledgeBase = dynamic(() => import("./workspaces/KnowledgeBase").then((module) => module.KnowledgeBase));
 const StrategyBuilder = dynamic(() => import("./workspaces/Strategies").then((module) => module.StrategyBuilder));
@@ -18,7 +20,7 @@ const Scanner = dynamic(() => import("./workspaces/Research").then((module) => m
 const RiskManagement = dynamic(() => import("./workspaces/Research").then((module) => module.RiskManagement));
 const Journal = dynamic(() => import("./workspaces/Research").then((module) => module.Journal));
 
-export const learningPages = ["Knowledge Base", "Learning Center", "Strategy Builder", "Strategy Library", "AI Analysis", "Backtesting", "Market Scanner", "Risk Management", "Trading Journal"] as const;
+export const learningPages = ["Historical Data Center", "Quantitative Intelligence", "Knowledge Base", "Learning Center", "Strategy Builder", "Strategy Library", "AI Analysis", "Backtesting", "Market Scanner", "Risk Management", "Trading Journal"] as const;
 type Page = typeof learningPages[number];
 
 type WorkspaceData = {
@@ -34,6 +36,8 @@ type WorkspaceData = {
 
 export function LearningWorkspace({ page, stock, watchlist }: { page: Page; stock: Stock | null; watchlist: Stock[] }) {
   switch (page) {
+    case "Historical Data Center": return <HistoricalDataCenter />;
+    case "Quantitative Intelligence": return <Quantitative />;
     case "Learning Center": return <Workspace view="progress">{(data) => <LearningCenter data={data} />}</Workspace>;
     case "Knowledge Base": return <Workspace view="knowledge">{(data) => <KnowledgeBase data={data} />}</Workspace>;
     case "Strategy Builder": return <Workspace view="builder">{(data) => <StrategyBuilder {...data} />}</Workspace>;

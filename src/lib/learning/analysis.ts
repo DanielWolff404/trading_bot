@@ -4,11 +4,11 @@ import { z } from "zod";
 import { fromMarketWorker } from "../ibkr/market-ipc";
 import { diagnosticStocks, freshSignal, type Stock, type Timeframe } from "../ibkr/market-types";
 import { backtest, closeTime, evaluate, marketStructure, minutes, plan, through, type History } from "./engine";
-import { readHistory, syncHistory } from "../research/history";
+import { readHistory, researchHistory, syncHistory } from "../research/history";
 import { assessRisk, defaultRisk, riskSettings } from "../research/risk";
 import { LearningError } from "./import";
 import { db, learningGrok, selectedRules } from "./store";
-import { allowedCondition, collectionId, conditionSchema, type Direction, type costsSchema } from "./types";
+import { allowedCondition, collectionId, conditionSchema, type Direction, costsSchema } from "./types";
 
 export async function researchRisk() {
   const stored = await db.researchRisk.findUnique({ where: { id: 1 } });
@@ -229,6 +229,7 @@ export async function analyze(requested: Stock, ids: string[], shareData: boolea
 
 export async function runBacktest(requested: Stock, ids: string[], costs: z.infer<typeof costsSchema>, strategyId?: string, start?: string, end?: string, initialEquity?: number, tuneStop = false, executionTimeframe?: Timeframe) {
   const { findings, rules, strategy, saved } = await approvedPlan(ids, strategyId);
+  if (saved?.draftSourceId) throw new LearningError("This strategy is a draft. Manually approve executable entry, exit, risk stop and invalidation rules before backtesting.", 422);
   if (!strategy) throw new LearningError(saved ? "Saved rule revisions changed. Review the current rules and save a new strategy." : "Select executable approved entry, exit, one risk stop and invalidation rules for one direction.", 422);
   if (executionTimeframe && !strategy.timeframes.includes(executionTimeframe)) {
     throw new LearningError("Choose an execution timeframe used by the strategy rules.", 422);
@@ -237,8 +238,8 @@ export async function runBacktest(requested: Stock, ids: string[], costs: z.infe
     timeframes: [executionTimeframe, ...strategy.timeframes.filter((frame) => frame !== executionTimeframe)],
   } : strategy;
   const stock = requested;
-  const history = await readHistory(stock, strategy.timeframes, { start, end });
-  if (usesPeer(rules)) history.peer = await readHistory(peerStock(stock), strategy.timeframes, { start, end });
+  const history = await researchHistory(stock, strategy.timeframes, { start, end });
+  if (usesPeer(rules)) history.peer = await researchHistory(peerStock(stock), strategy.timeframes, { start, end });
   const risk = initialEquity === undefined ? undefined : {
     initialEquity, settings: await researchRisk(),
   };
@@ -331,4 +332,33 @@ export async function reviewBacktest(id: string) {
     limitations: z.array(z.string().max(350)).max(4),
     proposedResearch: z.array(z.string().max(350)).max(4),
   }), JSON.stringify(metrics), "Review aggregate simulation results. Identify sample and cost limitations. Propose research hypotheses only. Never claim profitability or recommend activation.");
+}
+
+// Read-only local replay. No provider, account or order calls.
+export async function replayApprovedSignals(stock: Stock, strategyId: string, costs: z.infer<typeof costsSchema>,
+  usdToDkk: number, cutoff: number,
+  signals: Parameters<typeof import("./engine").replaySignals>[6]) {
+  const { strategy, rules, findings } = await approvedPlan([], strategyId);
+  const settings = await researchRisk();
+  if (!strategy || !strategyId || settings.killed || configManager.get().TRADING_MODE !== "paper" ||
+      process.env.ENABLE_ORDERS !== "false") return null;
+  if (stock.currency !== "USD" || !Number.isFinite(usdToDkk) || usdToDkk <= 0 ||
+      !Number.isFinite(cutoff) || cutoff > Date.now()) return null;
+  const { replaySignals } = await import("./engine");
+  const { summarizeJournal } = await import("../research/readiness");
+  const { topicSchema } = await import("./knowledge-evidence");
+  const { citationTimes } = await import("./timestamps");
+  const references = await retrieveKnowledge([...topicSchema.options], [], 1000);
+  const sources = await db.learningSource.findMany({ where: { collectionId }, select: { id: true, sections: true } });
+  const times = new Map(sources.map(s => [s.id, citationTimes(s.sections as import("./types").Section[])]));
+  const verified = references.filter(r => times.get(r.sourceId)?.(r.quotation) === r.seconds);
+  const history = await researchHistory(stock, strategy.timeframes, {});
+  if (usesPeer(rules)) history.peer = await researchHistory(peerStock(stock), strategy.timeframes, {});
+  const replay = replaySignals(rules, strategy, history, costsSchema.parse(costs), cutoff,
+    { initialEquity: 10000 / usdToDkk, settings }, signals, new Set(verified.map(r => r.id)));
+  if (!replay) return null;
+  const { results, decisions } = replay;
+  return { decisions, results, verified, rules: findings.map(reference), usdToDkk,
+    journal: summarizeJournal(results.tradeResults.map(t => ({ netDkk: t.pnl * usdToDkk, plannedRewardR: strategy.targetR ?? null })),
+      decisions.filter(d => d.rejected).length, results.equityCurve.map(point => point.equity * usdToDkk)) };
 }

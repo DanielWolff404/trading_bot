@@ -1,3 +1,4 @@
+import { TjrReview } from "./TjrReview";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { timeframes } from "@/lib/ibkr/market-types";
@@ -29,6 +30,7 @@ export function StrategyBuilder({ findings, strategies }: Pick<Dashboard, "findi
   const unavailable = [...selection.ids].filter((id) => !candidateIds.has(id));
   const byId = new Map(findings.map((finding) => [finding.id, finding]));
   return <>
+    <TjrReview findings={findings} />
     <section className={`${panel} grid gap-2`} aria-label="Selected findings">
       <h2 className="font-semibold">Selected findings{selection.ready && ` (${selection.ids.size})`}</h2>
       <div><button type="button" className={button} disabled={!selection.ready || !selection.ids.size}

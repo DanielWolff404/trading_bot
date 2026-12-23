@@ -1,3 +1,6 @@
+import {MarketAssessment} from "./MarketAssessment";
+import {AdaptiveLearning} from "./AdaptiveLearning";
+import {KnowledgeAssessment} from "./KnowledgeAssessment";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { GrokUsageDetails } from "@/components/GrokSettings";
@@ -480,6 +483,9 @@ function Sources({ data }: { data: ProgressData }) {
 
 export function LearningCenter({ data }: { data: ProgressData }) {
   return <>
+    <MarketAssessment />
+    <AdaptiveLearning />
+    <KnowledgeAssessment />
     <YouTubeStatus status={data.youtube} />
     <YouTubeImporter data={data} />
     <details className={panel}><summary className="cursor-pointer font-semibold">Import a document, transcript or notes</summary>

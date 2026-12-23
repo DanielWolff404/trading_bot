@@ -276,3 +276,26 @@ export function backtest(rules: Rule[], strategy: NonNullable<ReturnType<typeof 
     outOfSample: simulate(strategy, bars.slice(boundary), costs, evaluateAt, risk),
   };
 }
+
+// Replay only timestamped decisions from a single instrument and pinned plan.
+// A model can veto a deterministic entry, never create or delay one.
+export function replaySignals(rules: Rule[], strategy: NonNullable<ReturnType<typeof plan>>, history: History,
+  costs: Costs, cutoff: number, risk: SimulationRisk,
+  signals: { at: number; action: Direction | "HOLD"; reason: string; citations: string[] }[],
+  verifiedIds: Set<string>) {
+  const frame = strategy.timeframes[0];
+  const bars = (history[frame] ?? []).filter(bar => closeTime(bar, frame) <= cutoff);
+  if (bars.length < 60 || !plan(rules, strategy.targetR) || risk.settings.killed) return null;
+  const test = bars.slice(Math.floor(bars.length * 0.7));
+  const signalsAt = new Map(signals.map(signal => [signal.at, signal]));
+  if (signalsAt.size !== signals.length) throw Error("Conflicting decisions at the same close");
+  const results = simulate(strategy, test, costs, at => {
+    const signal = signalsAt.get(at);
+    const matches = evaluate(rules, history, at);
+    const confirmed = signal?.action === strategy.direction && signal.reason.trim() &&
+      signal.citations.length && signal.citations.every(id => verifiedIds.has(id));
+    return confirmed ? matches : matches.map(m => m.category === "entry" && m.matched ? { ...m, matched: false } : m);
+  }, risk);
+  const filled = new Set(results.tradeResults.flatMap(t => t.entryEvidence ? [closeTime(t.entryEvidence.signalBar, frame)] : []));
+  return { results, decisions: signals.map(s => ({ ...s, rejected: s.action !== "HOLD" && !filled.has(s.at) })) };
+}

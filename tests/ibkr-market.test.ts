@@ -78,9 +78,28 @@ test("requests bounded UTC historical pages and rejects immediate retries after 
       100, expect.objectContaining({ conId: stock.conId }), "20260105-21:15:00", "1 D", "1 min", "TRADES", true, 2, false,
     );
     api.emit(EventName.error, new Error("Historical market data permission denied"), 162, 100);
+    await expect(history).rejects.toMatchObject({code:162,requestId:100,detail:"Historical market data permission denied"});
     await expect(history).rejects.toThrow("162");
     await expect(market.request(input)).rejects.toThrow("pacing");
     expect(api.reqHistoricalData).toHaveBeenCalledTimes(1);
+  } finally {
+    market.close();
+  }
+});
+
+test("late 300 for a rejected live ticker leaves its delayed replacement intact", async () => {
+  const { api, market } = setup();
+  try {
+    await market.request(request);
+    api.emit(EventName.error, new Error("Not subscribed"), 354, 100);
+    api.emit(EventName.marketDataType, 101, MarketDataType.DELAYED);
+    api.emit(EventName.tickPrice, 101, 68, 123);
+    api.emit(EventName.error, new Error("Unknown cancelled ticker"), 300, 100);
+    expect(await market.request(request)).toMatchObject({
+      feed: "delayed", price: 123, warning: 354, signal: null,
+    });
+    expect(api.reqMktData).toHaveBeenCalledTimes(2);
+    expect(api.cancelMktData).toHaveBeenCalledTimes(1);
   } finally {
     market.close();
   }

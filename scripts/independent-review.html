@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>GHØST · Independent review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #10171e;
+      color: #e5edf5;
+      font: 15px/1.5 system-ui;
+    }
+    header {
+      background: #192633;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 3%;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #384857;
+    }
+    strong,
+    summary,
+    h2 {
+      color: #69e0c3;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3%;
+      padding: 0 3%;
+    }
+    section,
+    form {
+      min-width: 0;
+      height: calc(100vh - 82px);
+      overflow: auto;
+      padding: 8px 12px 64px 0;
+    }
+    details,
+    fieldset,
+    pre {
+      background: #182430;
+      border: 1px solid #344858;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 12px 0;
+      min-width: 0;
+    }
+    summary {
+      cursor: pointer;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.6 monospace;
+    }
+    label {
+      display: block;
+      margin: 10px 0;
+    }
+    input,
+    select,
+    textarea,
+    button {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #536a7c;
+      background: #0d151e;
+      color: inherit;
+      font: inherit;
+    }
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      margin-top: 5px;
+    }
+    textarea {
+      min-height: 75px;
+    }
+    button {
+      background: #69e0c3;
+      color: #0b2322;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    table {
+      width: 100%;
+      font: 13px/1.65 monospace;
+      text-align: right;
+    }
+    tr:nth-child(even) {
+      background: #213344;
+    }
+    #error {
+      color: #ffb891;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    @media (max-width: 850px) {
+      main {
+        display: block;
+      }
+      section,
+      form {
+        height: auto;
+      }
+    }
+  </style>
+  <header>
+    <strong>GHØST &nbsp; / &nbsp; Independent review</strong
+    ><select id="cases" aria-label="Case"></select
+    ><span id="status"></span><span id="error" role="alert"></span>
+  </header>
+  <main>
+    <section></section>
+    <form></form>
+  </main>
+  <script src="/review.js"></script>
+</html>

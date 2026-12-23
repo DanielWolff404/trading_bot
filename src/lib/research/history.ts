@@ -104,3 +104,44 @@ export async function readHistory(stock: Stock, frames: Timeframe[], range?: { s
   }));
   return Object.fromEntries(entries);
 }
+
+// The archive has no persisted session calendar. Require a complete standard
+// NY session for daily inputs. Short days need explicit schedule evidence.
+export function reconcileDaily(day: Candle, bars: Candle[], schedule?: HistoricalSchedule) {
+  const ref = day.time.replace(/-/g, "");
+  const session = schedule ? schedule.sessions.find(s=>s.refDate===ref) :
+    {startDateTime:ref+"-09:30:00",endDateTime:ref+"-16:00:00"};
+  if (!session) return "session unavailable";
+  const formatter = new Intl.DateTimeFormat("en-US", {timeZone:schedule?.timeZone ?? "America/New_York",timeZoneName:"longOffset"});
+  const start = sessionTime(session.startDateTime,formatter);
+  const end = sessionTime(session.endDateTime,formatter);
+  if (!bars.length || bars.length !== (end-start)/60000 ||
+      bars.some((b,i)=>Date.parse(b.time)!==start+i*60000)) return "incomplete or misaligned RTH minutes";
+  if (day.close!==bars.at(-1)?.close) return "daily and final minute closes differ";
+  if (day.open!==bars[0].open || day.high!==Math.max(...bars.map(b=>b.high)) ||
+      day.low!==Math.min(...bars.map(b=>b.low))) return "daily and minute OHLC differ";
+  return null;
+}
+
+export async function researchHistory(stock:Stock,frames:Timeframe[],range:{start?:string;end?:string}) {
+  const history=await readHistory(stock,frames,range);
+  for(const frame of frames){
+    const series=history[frame]??[];
+    if(!series.length || series.some((b,i)=>![b.open,b.high,b.low,b.close].every(n=>Number.isFinite(n)&&n>0) ||
+        b.high<Math.max(b.open,b.close,b.low) || b.low>Math.min(b.open,b.close) ||
+        b.volume===null || !Number.isFinite(b.volume) || b.volume<0 ||
+        (i>0 && (Date.parse(b.time)<=Date.parse(series[i-1].time)||gapBetween(series[i-1],b,frame)>0))))
+      throw new LearningError("Missing or invalid "+frame+" history for "+stock.symbol,422);
+  }
+  const days=history["1d"]??[];
+  for(let i=0;i<days.length;i+=30){
+    const batch=days.slice(i,i+30);
+    const minutes=(await readHistory(stock,["1m"],{start:new Date(batch[0].time).toISOString(),
+      end:new Date(Date.parse(batch.at(-1)!.time)+86400000).toISOString()}))["1m"]??[];
+    for(const day of batch){
+      const reason=reconcileDaily(day,minutes.filter(b=>b.time.startsWith(day.time)));
+      if(reason) throw new LearningError(stock.symbol+" "+day.time+" blocked · "+reason,422);
+    }
+  }
+  return history;
+}

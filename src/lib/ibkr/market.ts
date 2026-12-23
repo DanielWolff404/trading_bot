@@ -1,3 +1,4 @@
+import { HistoryError } from "./history-error";
 import type { EventEmitter } from "node:events";
 import { BarSizeSetting, EventName, IBApi, MarketDataType, SecType, WhatToShow } from "@stoqey/ib";
 import { diagnosticStocks, emptyQuote, freshSignal, stockSchema, type Candle, type Feed, type Fill, type HistoricalSchedule, type MarketRequest, type Quote, type Stock } from "./market-types";
@@ -37,7 +38,7 @@ export class IBKRMarket {
   private id = 100;
   private quotes = new Map<number, QuoteSubscription>();
   private byId = new Map<number, QuoteSubscription>();
-  private pending = new Map<number, { fail: (message: string) => void; bar?: (bar: Candle | null) => void; stocks?: (stocks: Stock[]) => void; fill?: (fill: Fill | null) => void; schedule?: (result: HistoricalSchedule) => void }>();
+  private pending = new Map<number, { fail: (message: string | HistoryError) => void; bar?: (bar: Candle | null) => void; stocks?: (stocks: Stock[]) => void; fill?: (fill: Fill | null) => void; schedule?: (result: HistoricalSchedule) => void }>();
   private cache = new Map<string, { until: number; result: Promise<Candle[] | Stock[] | Fill[] | HistoricalSchedule> }>();
   private nextSearch = 0;
   private nextHistory = 0;
@@ -52,7 +53,7 @@ export class IBKRMarket {
         Object.assign(quote, emptyQuote(feed, warning));
       }
     });
-    api.on(EventName.error, (_error, code, id) => {
+    api.on(EventName.error, (error, code, id) => {
       const entry = this.byId.get(id);
       if (entry && delayedFallbackCodes.has(code) && entry.requested === MarketDataType.REALTIME) {
         this.byId.delete(id);
@@ -72,7 +73,11 @@ export class IBKRMarket {
         }
       }
       if ([162, 165, 166, 200, 321, 322, 354, 420, 10186, 10197].includes(code)) {
-        this.pending.get(id)?.fail(`IBKR could not complete the request (code ${code}).`);
+        const pending = this.pending.get(id);
+        if (pending) {
+          const message = new HistoryError(code, id, error.message);
+          pending.fail(pending.bar || pending.schedule ? message : message.message);
+        }
       }
     });
     api.on(EventName.tickPrice, (id, tick, price) => {
@@ -249,11 +254,11 @@ export class IBKRMarket {
     const result = new Promise<Candle[] | Stock[] | Fill[] | HistoricalSchedule>((resolve, reject) => {
       const bars = new Map<string, Candle>();
       const fills = new Map<string, Fill>();
-      const finish = (data?: Candle[] | Stock[] | Fill[] | HistoricalSchedule, message?: string) => {
+      const finish = (data?: Candle[] | Stock[] | Fill[] | HistoricalSchedule, message?: string | HistoryError) => {
         clearTimeout(timeout);
         this.pending.delete(id);
         if (data) resolve(data);
-        else reject(new Error(message));
+        else reject(message instanceof HistoryError ? message : new Error(message));
       };
       const timeout = setTimeout(() => {
         if (historical && this.api.isConnected) this.api.cancelHistoricalData(id);

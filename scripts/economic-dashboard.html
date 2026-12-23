@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GHØST | Economic feasibility lab</title>
+<style>
+*{box-sizing:border-box}body{background:#edf1f3;color:#193042;font:15px/1.5 system-ui,sans-serif;max-width:1280px;margin:auto;padding:2.6vw}main,header{background:white;border-radius:12px;padding:24px;margin-bottom:16px}header{background:#102e3b;color:white}header p{color:#c3d6db}h1,h2{letter-spacing:-.03em;line-height:1.12}h1{font-size:clamp(28px,4vw,48px);margin:14px 0}h2{font-size:24px;margin:6px 0 16px}h3{margin:26px 0 10px}p{max-width:90ch}small{font-weight:700;letter-spacing:.14em;color:#53d5c1}nav{display:flex;flex-wrap:wrap;gap:14px}label{display:grid;gap:4px;font-size:13px;font-weight:600}select{font:inherit;color:#12333d;background:#f9ffff;padding:9px;border-radius:5px;border:0}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 8px;white-space:nowrap;border-bottom:1px solid #e4ebee}th{background:#e4edf0}th:first-child,td:first-child{text-align:left}tr:hover{background:#f0f8fa}.focus{background:#d7f4ed}.scroll{overflow:auto}.negative{color:#ab302c}.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.tiles div{padding:14px;background:#eff6f6;border-radius:8px}.tiles strong{display:block;font-size:25px}a{color:#006556}svg{width:100%;min-width:540px;font-size:14px}summary{cursor:pointer;font-weight:600;margin-top:18px}button{cursor:pointer}footer{margin-bottom:20px}@media print{body{padding:0}main{break-inside:avoid}.scroll{overflow:visible}table{font-size:10px}th,td{padding:5px}}
+</style>
+<header><small>GHØST &nbsp; / &nbsp; DEVELOPMENT ONLY &nbsp; / &nbsp; 06 APR – 18 DEC 2026</small>
+<h1>What can the trade afford?</h1>
+<p>180 sessions · 6 instruments · 11,511 breakout signals · 96 portfolio paths. All balances are hypothetical. Each account is shared across SPY, QQQ, AAPL, NVDA, MSFT and TSLA.</p>
+<nav>
+<label>Capital in DKK<select id="cap"><option>10000</option><option>25000</option><option>50000</option><option>100000</option></select></label>
+<label>Pricing<select id="model"><option value="original">Original assumptions</option><option value="usd">Retained USD · $1</option><option value="fixed">Estimated Fixed</option><option value="tiered">Estimated Tiered</option></select></label>
+<label>Exit target<select id="target"><option value="2R">Fixed 2R</option><option value="liquidity">Nearest liquidity</option></select></label>
+<label>Spread and slippage<select id="scale"><option value="1">Base</option><option value="0.5">Half</option><option value="2">Double</option></select></label>
+</nav></header>
+<main><h2>01 &nbsp; Entry-time feasibility</h2>
+<p>Each signal starts with the selected capital and no open positions. A positive target pays for modeled costs. Net 1R also requires the remaining reward to cover the full planned net loss. Neither measure predicts that a target will be reached.</p>
+<div id="pre" class="tiles"></div>
+<p id="constraints"></p>
+<div class="scroll" id="feasible"></div>
+<p>BE is the median binary break-even win rate among positive targets. For a trade that ends only at the target or stop, divide planned net loss by the sum of planned net loss and reward. Funding is accounted for once at portfolio level. Real exits include gaps and bearish breaks.</p>
+<a id="download">Selected pre-trade ledger · compressed CSV</a>
+<h3>How the original stops interact with costs</h3>
+<p>Quartiles use stop distance as a fraction of entry price. Boundaries are 3.65, 6.55 and 11.32 basis points. The table uses base friction for the selected pricing, target and capital. Cost share is the median proportion of the planned stop loss consumed by transaction costs.</p>
+<div id="bands" class="scroll"></div>
+</main>
+<main><h2>02 &nbsp; Continuous portfolio replay</h2>
+<p>Only positive targets were eligible. No additional reward threshold was imposed. Sizing, cash and open risk were recomputed at each entry. The daily lock and protective exits remained active.</p>
+<div class="tiles" id="result"></div>
+<div class="scroll" id="curve"></div>
+<div id="profits" class="scroll"></div>
+<p>DD measures drawdown from peak net liquidation value at minute opens and completed closes. Profit factor uses net winners divided by net losses in absolute terms. Each USD wallet pays its funding fee once. Cash earns zero. The 100,000 DKK Tiered fixed-target simulations at base and half friction each ended with one open position. Equity and costs include estimated liquidation. Trade counts and win rates use completed trades. Monetary figures are DKK.</p>
+<h3>Chronological development splits</h3><div id="blocks" class="scroll"></div>
+<p>60 sessions each, no capital resets. Net changes include unrealized P&amp;L. Trades and their costs are assigned at exit. None of these dates is independent validation.</p>
+<h3>Spread and slippage sensitivity</h3><div id="stress" class="scroll"></div>
+<p>Half, base and double apply to both the 0.5 bp half-spread and 1 bp slippage per side. Ticket fees, FX and adverse price rounding stay in place. Changes in eligibility can alter the entire trade sequence.</p>
+</main>
+<main><h2>03 &nbsp; Compare capital and targets</h2>
+<p>Selected pricing and friction. Liquidity uses the closest untouched prior-session or confirmed intraday high above entry. No substitute is used if no high qualifies.</p>
+<div id="cross" class="scroll"></div>
+<details open><summary>Assumptions and limitations</summary>
+<p>Fixed 7 DKK/USD. Original costs include $1 per side and 1 bp FX per side. Retained USD uses the same $1 ticket but pays a single modeled $2 funding fee. Fixed and Tiered retain USD and include estimated regulatory or venue charges. Account pricing and actual fills are unverified. No terminal FX conversion. No interest, taxes or dividends. Positive simulated payoffs can be unreachable before another exit.</p>
+<p>The liquidity proxy is experimental. The educational evidence discusses highs and liquidity draws. It does not prescribe these exact anchors or their priority. The risk budget is 0.5% per trade, the daily loss threshold 1%, and at most three cash-funded longs can be open. Opening gaps can exceed planned risk. No strategy is approved by this study.</p></details>
+</main>
+<footer><a href="feasibility.csv">Feasibility by split</a> · <a href="portfolios.csv">All portfolio metrics</a> · <a href="stop-bands.csv">Stop bands</a> · <a href="rejections.csv">Rejections</a> · <a href="../../docs/economic-protocol.md">Protocol</a></footer>
+<script>
+const data=DATA_PLACEHOLDER;
+const $=id=>document.getElementById(id), num=(x,d=0)=>x==null?"—":x.toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d}),pct=x=>x==null?"—":num(x*100,2)+"%",money=x=>num(x,2),name={original:"Original",usd:"Retained USD",fixed:"Fixed estimate",tiered:"Tiered estimate"};
+function tiles(id,pairs){$(id).innerHTML=pairs.map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join("")}
+function table(id,heads,rows){$(id).innerHTML="<table><thead><tr>"+heads.split("|").map(h=>"<th>"+h+"</th>").join("")+"</tr></thead><tbody>"+rows.map(([on,...cells])=>'<tr class="'+(on?"focus":"")+'">'+cells.map(v=>'<td class="'+(String(v).startsWith("-")?"negative":"")+'">'+v+'</td>').join("")+"</tr>").join("")+"</tbody></table>"}
+function render(){
+const c=+$("cap").value,m=$("model").value,k=$("target").value,z=+$("scale").value;
+const get=(a=c,b=m,d=k,e=z,j=0)=>data.items[[a,b,d,e,j].join("-")];
+const {f,r}=get(),key=[c,m,k,z].join("-");
+tiles("pre",[["Above costs",num(f.positive)],["At least 1R",num(f.R1)],["Median planned R",num(f.medianR,3)],["Median break-even",pct(f.medianBE)]])
+$("constraints").textContent=[num(f.lost)+" failed to hold the break",f.invalid+" invalid stop",num(f.missing)+" missing targets",num(f.noShare)+" unable to fund a share",num(f.costs)+" targets consumed by costs"].join(" · ")+". The next whole share exceeded cash alone in "+num(f.cash)+" cases, risk alone in "+num(f.risk)+" and both in "+num(f.both)+". A sizing-only fractional diagnostic added "+num(f.fractionalOnlyR1)+" cases at 1R."
+$("download").href="screens/"+key+".csv.gz";
+const models=Object.keys(name)
+table("feasible","Pricing|Above costs|≥1R|≥1.5R|≥2R|Median shares|Median R|BE",models.map(b=>{let s=get(c,b).f;return[b===m,name[b],num(s.positive),num(s.R1),num(s.R15),num(s.R2),num(s.medianShares,1),num(s.medianR,3),pct(s.medianBE)]}))
+table("bands","Stop band|Valid|Above costs|≥1R|Median R|Cost share|Risk budget used",data.bands.filter(x=>x.scenario===[c,m,k,1].join("-")).map(x=>[false,"Q"+x.quartile,num(x.valid),num(x.positive),num(x.R1),num(x.medianR,3),pct(x.costShare),pct(x.medianRiskUsed)]))
+tiles("result",[["Ending equity",money(r.end)],["Net return",pct(r.returnRate)],["Maximum DD",pct(r.DD)],["Trades",num(r.trades)]])
+const values=[c,...data.curves[key]],lo=Math.min(...values)*.98,hi=Math.max(...values)*1.02, y=v=>20+205*(hi-v)/(hi-lo)
+$("curve").innerHTML='<svg viewBox="0 0 900 262"><path d="M92 '+y(c)+'h775" stroke="#718890" stroke-dasharray="6 4"/><text x="4" y="'+(y(c)+5)+'">'+num(c)+'</text><polyline fill="none" stroke="#0a7e7b" stroke-width="2.6" points="'+values.map((v,i)=>(92+i*775/180)+","+y(v)).join(" ")+'"/>'+["Apr 6","Jun 30","Sep 24","Dec 18"].map((x,i)=>'<text text-anchor="middle" x="'+(92+775*i/3)+'" y="250">'+x+'</text>').join("")+'</svg>'
+const row=(s,label,focus)=>[focus,label,num(s.trades),money(s.gross),money(s.costs),money(s.net),pct(s.returnRate),pct(s.DD),pct(s.win),num(s.PF,3),s.over,s.below]
+const cols="|Trades|Gross|Costs|Net|Return|DD|Win|PF|Over plan|Days >1% loss"
+table("profits","Pricing"+cols,models.map(b=>row(get(c,b).r,name[b],b===m)).concat([row({trades:0,gross:0,costs:0,net:0,returnRate:0,DD:0,over:0,below:0},"Cash",false)]))
+table("blocks","Period"+cols,["Apr 6 – Jun 30","Jul 1 – Sep 24","Sep 25 – Dec 18"].map((x,i)=>row(get(c,m,k,z,i+1).r,x,false)))
+table("stress","Friction"+cols,[.5,1,2].map(x=>row(get(c,m,k,x).r,x+"×",x===z)))
+table("cross","Capital|Target|Above costs|≥1R|BE|Trades|Net|Return|DD|Target hits",[10000,25000,50000,100000].flatMap(a=>["2R","liquidity"].map(d=>{let {f:s,r:v}=get(a,m,d);return[a===c&&d===k,num(a),d,num(s.positive),num(s.R1),pct(s.medianBE),num(v.trades),money(v.net),pct(v.returnRate),pct(v.DD),pct(v.targets/v.trades)]})))
+}
+document.querySelectorAll("select").forEach(s=>s.onchange=render);render()
+</script></html>
